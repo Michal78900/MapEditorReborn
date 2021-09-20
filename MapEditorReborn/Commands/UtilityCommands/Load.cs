@@ -17,7 +17,7 @@
         public string[] Aliases => new string[] { "l" };
 
         /// <inheritdoc/>
-        public string Description => "Loads a map.";
+        public string Description => "Loads the map.";
 
         /// <inheritdoc/>
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
