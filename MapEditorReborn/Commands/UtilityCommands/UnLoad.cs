@@ -27,12 +27,6 @@
                 return false;
             }
 
-            if (Handler.CurrentLoadedMap == null)
-            {
-                response = $"There isn't any loaded map at the moment!";
-                return false;
-            }
-
             Handler.CurrentLoadedMap = null;
             response = "Map has been successfully unloaded!";
             return true;
