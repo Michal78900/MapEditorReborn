@@ -33,6 +33,11 @@
         public MapEditorObject Object { get; set; }
 
         /// <summary>
+        /// Gets or sets the response to be displayed if the event cannot be executed.
+        /// </summary>
+        public string Response { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the <see cref="MapEditorObject"/> can be deleted.
         /// </summary>
         public bool IsAllowed { get; set; }
