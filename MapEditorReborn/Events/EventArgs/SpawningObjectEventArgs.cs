@@ -27,7 +27,7 @@
         }
 
         /// <summary>
-        /// Gets the <see cref="Exiled.API.Features.Player"/> who's spawned the <see cref="MapEditorObject"/>.
+        /// Gets the <see cref="Exiled.API.Features.Player"/> who's spawning the <see cref="MapEditorObject"/>.
         /// </summary>
         public Player Player { get; }
 
