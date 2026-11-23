@@ -1,4 +1,5 @@
 using Interactables.Interobjects.DoorUtils;
+using InventorySystem.Items;
 
 namespace MER.Features.Serializable.Lockers;
 

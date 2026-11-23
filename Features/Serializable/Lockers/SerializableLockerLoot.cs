@@ -1,3 +1,5 @@
+using InventorySystem.Items;
+
 namespace MER.Features.Serializable.Lockers;
 
 public class SerializableLockerLoot

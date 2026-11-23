@@ -1,4 +1,5 @@
 using AdminToys;
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Wrappers;
 using MER.Events.Handlers.Internal;
