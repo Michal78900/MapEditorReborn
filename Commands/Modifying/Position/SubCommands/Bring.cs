@@ -1,10 +1,10 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Objects;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Commands.Modifying.Position.SubCommands;
+namespace MER.Commands.Modifying.Position.SubCommands;
 
 /// <summary>
 /// Modifies object's position by setting it to the sender's current position.

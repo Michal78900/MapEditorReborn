@@ -1,11 +1,11 @@
 using HarmonyLib;
 using MapGeneration.Distributors;
 using NorthwoodLib.Pools;
-using ProjectMER.Features.Objects;
+using MER.Features.Objects;
 
 using Random = UnityEngine.Random;
 
-namespace ProjectMER.Patches;
+namespace MER.Patches;
 
 [HarmonyPatch(typeof(ExperimentalWeaponLocker), nameof(ExperimentalWeaponLocker.FillChamber))]
 public static class ExperimentalWeaponLockerGlobalLimitsPatch

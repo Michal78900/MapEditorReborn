@@ -3,14 +3,14 @@ using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
-using ProjectMER.Configs;
-using ProjectMER.Features;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.ToolGun;
+using MER.Configs;
+using MER.Features;
+using MER.Features.Enums;
+using MER.Features.ToolGun;
 using UnityEngine;
-using static ProjectMER.Features.Extensions.StructExtensions;
+using static MER.Features.Extensions.StructExtensions;
 
-namespace ProjectMER.Commands.ToolGunLike;
+namespace MER.Commands.ToolGunLike;
 
 public class Create : ICommand
 {
@@ -110,5 +110,5 @@ public class Create : ICommand
 		return true;
 	}
 
-	private static Config Config => ProjectMER.Singleton.Config!;
+	private static Config Config => MER.Singleton.Config!;
 }

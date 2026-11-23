@@ -1,7 +1,7 @@
 using LabApi.Events;
-using ProjectMER.Events.Arguments;
+using MER.Events.Arguments;
 
-namespace ProjectMER.Events.Handlers;
+namespace MER.Events.Handlers;
 
 public static class Schematic
 {

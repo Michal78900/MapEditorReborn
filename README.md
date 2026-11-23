@@ -14,13 +14,15 @@
 </div>
 
 # Installation
-Put your [`MapEditorReborn.dll`](https://github.com/Michal78900/ProjectMER/releases/latest) file in `LabAPI/plugins/global/`.
+Put your [`MER.dll`](https://github.com/Michal78900/ProjectMER/releases/latest) file in `LabAPI/plugins/global/`.
 
 Unzip [`Harmony-Fat.2.3.6.0.zip`](https://github.com/pardeike/Harmony/releases/download/v2.3.6.0/Harmony-Fat.2.3.6.0.zip).
 
 Within the unzipped archive, move `net48/0Harmony.dll` to `LabAPI/dependencies/global/`.
 
-Once your plugin loads, it will create a directory at `LabAPI/configs/ProjectMER`. This directory will contain two sub-directories: **Schematics** and **Maps**.
+Once your plugin loads, it will create a directory at `LabAPI/configs/MER`. This directory will contain two sub-directories: **Schematics** and **Maps**.
+
+> **Upgrading from ProjectMER:** the plugin was renamed to `MER`. Move the contents of `LabAPI/configs/ProjectMER/` (`Maps`, `Schematics`) to `LabAPI/configs/MER/`, and move the plugin's `config.yml` from the `ProjectMER` config folder to the `MER` one. Delete the old `ProjectMER.dll`.
 
 **[Wiki (WIP)](https://github.com/Michal78900/ProjectMER/wiki)**
 

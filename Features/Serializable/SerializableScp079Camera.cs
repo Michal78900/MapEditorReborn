@@ -2,11 +2,11 @@
 using LabApi.Features.Wrappers;
 using MapGeneration;
 using Mirror;
-using ProjectMER.Features.Extensions;
+using MER.Features.Extensions;
 using UnityEngine;
-using CameraType = ProjectMER.Features.Enums.CameraType;
+using CameraType = MER.Features.Enums.CameraType;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableScp079Camera : SerializableObject
 {

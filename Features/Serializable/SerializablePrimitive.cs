@@ -2,11 +2,11 @@
 using AdminToys;
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Features.Extensions;
+using MER.Features.Extensions;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializablePrimitive : SerializableObject
 {

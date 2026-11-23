@@ -1,6 +1,6 @@
-using ProjectMER.Features.Objects;
+using MER.Features.Objects;
 
-namespace ProjectMER.Events.Arguments.Interfaces;
+namespace MER.Events.Arguments.Interfaces;
 
 public interface ISchematicEvent
 {

@@ -1,13 +1,13 @@
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable.Lockers;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Features.Extensions;
+using MER.Features.Objects;
+using MER.Features.Serializable.Lockers;
+using MER.Features.Serializable.Schematics;
 using UnityEngine;
 using Utils.NonAllocLINQ;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class MapSchematic
 {

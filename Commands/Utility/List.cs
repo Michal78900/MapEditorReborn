@@ -2,11 +2,11 @@ using System.Text;
 using CommandSystem;
 using LabApi.Features.Permissions;
 using NorthwoodLib.Pools;
-using ProjectMER.Features;
-using ProjectMER.Features.Serializable;
+using MER.Features;
+using MER.Features.Serializable;
 using Utils.NonAllocLINQ;
 
-namespace ProjectMER.Commands.Utility;
+namespace MER.Commands.Utility;
 
 /// <summary>
 /// Command used for listing all saved maps and schematics.
@@ -42,7 +42,7 @@ public class List : ICommand
 
 		List<MapStatus> mapStatuses = ListPool<MapStatus>.Shared.Rent();
 
-		foreach (string filePath in Directory.GetFiles(ProjectMER.MapsDir))
+		foreach (string filePath in Directory.GetFiles(MER.MapsDir))
 			mapStatuses.AddIfNotContains(new MapStatus(Path.GetFileNameWithoutExtension(filePath)));
 		foreach (string loaderMapName in MapUtils.LoadedMaps.Keys)
 			mapStatuses.AddIfNotContains(new MapStatus(loaderMapName));

@@ -1,8 +1,8 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
-using ProjectMER.Features.Objects;
+using MER.Features.Objects;
 
-namespace ProjectMER.Commands.Utility;
+namespace MER.Commands.Utility;
 
 public class Indicators : ICommand
 {

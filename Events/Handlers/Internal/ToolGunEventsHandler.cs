@@ -2,11 +2,11 @@ using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features.Wrappers;
 using MEC;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Extensions;
+using MER.Features.Objects;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Events.Handlers.Internal;
+namespace MER.Events.Handlers.Internal;
 
 public class ToolGunEventsHandler : CustomEventsHandler
 {

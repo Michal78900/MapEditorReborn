@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace ProjectMER.Configs;
+namespace MER.Configs;
 
 public class Config
 {

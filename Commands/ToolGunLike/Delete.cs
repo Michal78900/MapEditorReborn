@@ -1,10 +1,10 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Objects;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Commands.ToolGunLike;
+namespace MER.Commands.ToolGunLike;
 
 public class Delete : ICommand
 {

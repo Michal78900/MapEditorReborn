@@ -1,9 +1,9 @@
 using LabApi.Events.Arguments.Interfaces;
 using LabApi.Features.Wrappers;
-using ProjectMER.Events.Arguments.Interfaces;
-using ProjectMER.Features.Objects;
+using MER.Events.Arguments.Interfaces;
+using MER.Features.Objects;
 
-namespace ProjectMER.Events.Arguments;
+namespace MER.Events.Arguments;
 
 public class ButtonInteractedEventArgs : EventArgs, IPickupEvent, IPlayerEvent, ISchematicEvent
 {

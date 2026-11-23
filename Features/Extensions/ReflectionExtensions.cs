@@ -5,7 +5,7 @@ using NorthwoodLib.Pools;
 using UnityEngine;
 using YamlDotNet.Serialization;
 
-namespace ProjectMER.Features.Extensions;
+namespace MER.Features.Extensions;
 
 public static class ReflectionExtensions
 {

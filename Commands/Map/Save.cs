@@ -1,8 +1,8 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
-using ProjectMER.Features;
+using MER.Features;
 
-namespace ProjectMER.Commands.Map;
+namespace MER.Commands.Map;
 
 public class Save : ICommand
 {

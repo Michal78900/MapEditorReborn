@@ -1,9 +1,9 @@
 using System;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Serializable;
+using MER.Features.Serializable;
 using UnityEngine;
 
-namespace ProjectMER.Features.Objects;
+namespace MER.Features.Objects;
 
 public class TeleportObject : MonoBehaviour
 {

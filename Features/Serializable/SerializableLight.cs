@@ -1,14 +1,14 @@
 using AdminToys;
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Interfaces;
+using MER.Features.Extensions;
+using MER.Features.Interfaces;
 using UnityEngine;
 using YamlDotNet.Serialization;
 using LightSourceToy = AdminToys.LightSourceToy;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableLight : SerializableObject, IIndicatorDefinition
 {

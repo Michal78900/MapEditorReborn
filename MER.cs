@@ -5,18 +5,18 @@ using LabApi.Events.CustomHandlers;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using MEC;
-using ProjectMER.Configs;
-using ProjectMER.Events.Handlers.Internal;
-using ProjectMER.Features;
+using MER.Configs;
+using MER.Events.Handlers.Internal;
+using MER.Features;
 
-namespace ProjectMER;
+namespace MER;
 
-public class ProjectMER : Plugin<Config>
+public class MER : Plugin<Config>
 {
 	private Harmony _harmony;
 	private FileSystemWatcher _mapFileSystemWatcher;
 
-	public static ProjectMER Singleton { get; private set; }
+	public static MER Singleton { get; private set; }
 
 	/// <summary>
 	/// Gets the MapEditorReborn parent folder path.
@@ -47,7 +47,7 @@ public class ProjectMER : Plugin<Config>
 		_harmony = new Harmony($"michal78900.mapEditorReborn-{DateTime.Now.Ticks}");
 		_harmony.PatchAll();
 
-		PluginDir = Path.Combine(PathManager.Configs.FullName, "ProjectMER");
+		PluginDir = Path.Combine(PathManager.Configs.FullName, "MER");
 		MapsDir = Path.Combine(PluginDir, "Maps");
 		SchematicsDir = Path.Combine(PluginDir, "Schematics");
 
@@ -125,7 +125,7 @@ public class ProjectMER : Plugin<Config>
 		_mapFileSystemWatcher?.Dispose();
 	}
 
-	public override string Name => "ProjectMER";
+	public override string Name => "MER";
 
 	public override string Description => "MER LabAPI";
 

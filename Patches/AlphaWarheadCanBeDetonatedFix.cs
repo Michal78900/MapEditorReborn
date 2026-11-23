@@ -3,7 +3,7 @@ using Interactables.Interobjects;
 using MapGeneration;
 using UnityEngine;
 
-namespace ProjectMER.Patches;
+namespace MER.Patches;
 
 [HarmonyPatch(typeof(AlphaWarheadController), nameof(AlphaWarheadController.CanBeDetonated))]
 public static class AlphaWarheadCanBeDetonatedFix

@@ -3,12 +3,12 @@ using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using MEC;
 using Mirror;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.ToolGun;
 using UnityEngine;
 
-namespace ProjectMER.Commands.Modifying.Position.SubCommands;
+namespace MER.Commands.Modifying.Position.SubCommands;
 
 /// <summary>
 /// Grabs a specific <see cref="MapEditorObject"/>.

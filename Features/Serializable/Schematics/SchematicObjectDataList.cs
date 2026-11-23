@@ -1,4 +1,4 @@
-namespace ProjectMER.Features.Serializable.Schematics;
+namespace MER.Features.Serializable.Schematics;
 
 public class SchematicObjectDataList
 {

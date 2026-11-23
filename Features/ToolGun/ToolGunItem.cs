@@ -3,15 +3,15 @@ using InventorySystem.Items.Firearms;
 using InventorySystem.Items.Firearms.Attachments;
 using InventorySystem.Items.Firearms.Modules;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.Serializable.Lockers;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Features.Enums;
+using MER.Features.Extensions;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.Serializable.Lockers;
+using MER.Features.Serializable.Schematics;
 using UserSettings.ServerSpecific;
 
-namespace ProjectMER.Features.ToolGun;
+namespace MER.Features.ToolGun;
 
 public class ToolGunItem
 {

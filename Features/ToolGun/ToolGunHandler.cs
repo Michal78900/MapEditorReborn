@@ -1,14 +1,14 @@
 using LabApi.Features.Wrappers;
 using MapGeneration;
-using ProjectMER.Configs;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Configs;
+using MER.Features.Enums;
+using MER.Features.Extensions;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.Serializable.Schematics;
 using UnityEngine;
 
-namespace ProjectMER.Features.ToolGun;
+namespace MER.Features.ToolGun;
 
 public static class ToolGunHandler
 {
@@ -146,5 +146,5 @@ public static class ToolGunHandler
 
 	private static readonly CachedLayerMask ToolGunMask = new("Default", "Door", "CCTV");
 
-	private static Config Config => ProjectMER.Singleton.Config!;
+	private static Config Config => MER.Singleton.Config!;
 }

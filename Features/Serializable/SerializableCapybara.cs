@@ -1,10 +1,10 @@
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Features.Extensions;
+using MER.Features.Extensions;
 using UnityEngine;
 using CapybaraToy = AdminToys.CapybaraToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableCapybara : SerializableObject
 {

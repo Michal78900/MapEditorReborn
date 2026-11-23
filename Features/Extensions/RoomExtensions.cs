@@ -1,10 +1,10 @@
 using LabApi.Features.Wrappers;
 using MapGeneration;
 using NorthwoodLib.Pools;
-using ProjectMER.Features.Serializable;
+using MER.Features.Serializable;
 using UnityEngine;
 
-namespace ProjectMER.Features.Extensions;
+namespace MER.Features.Extensions;
 
 public static class RoomExtensions
 {

@@ -1,7 +1,7 @@
-using ProjectMER.Events.Arguments.Interfaces;
-using ProjectMER.Features.Objects;
+using MER.Events.Arguments.Interfaces;
+using MER.Features.Objects;
 
-namespace ProjectMER.Events.Arguments;
+namespace MER.Events.Arguments;
 
 public class SchematicDestroyedEventArgs : EventArgs, ISchematicEvent
 {

@@ -1,14 +1,14 @@
 using AdminToys;
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Events.Arguments;
-using ProjectMER.Events.Handlers;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
+using MER.Events.Arguments;
+using MER.Events.Handlers;
+using MER.Features.Extensions;
+using MER.Features.Objects;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable.Schematics;
+namespace MER.Features.Serializable.Schematics;
 
 public class SerializableSchematic : SerializableObject
 {

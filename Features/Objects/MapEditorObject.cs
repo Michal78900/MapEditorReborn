@@ -1,10 +1,10 @@
 using LabApi.Features.Wrappers;
 using MEC;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Serializable;
+using MER.Features.ToolGun;
 using UnityEngine;
 
-namespace ProjectMER.Features.Objects;
+namespace MER.Features.Objects;
 
 public class MapEditorObject : MonoBehaviour
 {

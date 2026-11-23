@@ -2,7 +2,7 @@ using Serialization;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace ProjectMER.Features;
+namespace MER.Features;
 
 public static class YamlParser
 {

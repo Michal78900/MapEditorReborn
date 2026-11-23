@@ -1,8 +1,8 @@
 using InventorySystem.Items;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.ToolGun;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Features.Extensions;
+namespace MER.Features.Extensions;
 
 public static class ToolGunExtensions
 {

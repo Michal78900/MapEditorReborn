@@ -4,14 +4,14 @@ using LabApi.Events.CustomHandlers;
 using LabApi.Features.Wrappers;
 using MEC;
 using NorthwoodLib.Pools;
-using ProjectMER.Configs;
-using ProjectMER.Features;
+using MER.Configs;
+using MER.Features;
 
-namespace ProjectMER.Events.Handlers.Internal;
+namespace MER.Events.Handlers.Internal;
 
 public class ActionOnEventHandlers : CustomEventsHandler
 {
-	private static Config Config => ProjectMER.Singleton.Config!;
+	private static Config Config => MER.Singleton.Config!;
 
 	public override void OnServerWaitingForPlayers() => Timing.CallDelayed(0.1f, () => HandleActionList(Config.OnWaitingForPlayers));
 	public override void OnServerRoundStarted() => HandleActionList(Config.OnRoundStarted);
@@ -33,7 +33,7 @@ public class ActionOnEventHandlers : CustomEventsHandler
 				case "load":
 				case "l":
 					{
-						List<string> allMaps = ListPool<string>.Shared.Rent(Directory.GetFiles(ProjectMER.MapsDir).Select(Path.GetFileNameWithoutExtension));
+						List<string> allMaps = ListPool<string>.Shared.Rent(Directory.GetFiles(MER.MapsDir).Select(Path.GetFileNameWithoutExtension));
 						HandleMapLoading(argument, allMaps);
 						ListPool<string>.Shared.Return(allMaps);
 						continue;

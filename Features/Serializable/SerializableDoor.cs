@@ -1,11 +1,11 @@
 using Interactables.Interobjects.DoorUtils;
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
+using MER.Features.Enums;
+using MER.Features.Extensions;
 using UnityEngine;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableDoor : SerializableObject
 {

@@ -1,10 +1,10 @@
 using AdminToys;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.Serializable.Schematics;
 using UnityEngine;
 
-namespace ProjectMER.Features;
+namespace MER.Features;
 
 public static class ObjectSpawner
 {

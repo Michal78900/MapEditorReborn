@@ -1,9 +1,9 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Commands.Modifying.Scale.SubCommands;
+using MER.Commands.Modifying.Scale.SubCommands;
 
-namespace ProjectMER.Commands.Modifying.Scale;
+namespace MER.Commands.Modifying.Scale;
 
 public class Scale : ParentCommand
 {

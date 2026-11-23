@@ -1,17 +1,17 @@
 using AdminToys;
 using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Wrappers;
-using ProjectMER.Events.Handlers.Internal;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
+using MER.Events.Handlers.Internal;
+using MER.Features.Enums;
+using MER.Features.Extensions;
+using MER.Features.Objects;
 using UnityEngine;
 using LightSourceToy = AdminToys.LightSourceToy;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 using TextToy = AdminToys.TextToy;
 using WaypointToy = AdminToys.WaypointToy;
 
-namespace ProjectMER.Features.Serializable.Schematics;
+namespace MER.Features.Serializable.Schematics;
 
 public class SchematicBlockData
 {

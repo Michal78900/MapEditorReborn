@@ -1,9 +1,9 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Commands.Modifying.Position.SubCommands;
+using MER.Commands.Modifying.Position.SubCommands;
 
-namespace ProjectMER.Commands.Modifying.Position;
+namespace MER.Commands.Modifying.Position;
 
 /// <summary>
 /// Command used for modifing object's position.

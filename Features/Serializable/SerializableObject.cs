@@ -2,7 +2,7 @@ using LabApi.Features.Wrappers;
 using UnityEngine;
 using YamlDotNet.Serialization;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public abstract class SerializableObject
 {

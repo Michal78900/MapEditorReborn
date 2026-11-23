@@ -1,10 +1,10 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
 using NorthwoodLib.Pools;
-using ProjectMER.Features;
-using ProjectMER.Features.Serializable;
+using MER.Features;
+using MER.Features.Serializable;
 
-namespace ProjectMER.Commands.Utility;
+namespace MER.Commands.Utility;
 
 public class Merge : ICommand
 {
@@ -59,7 +59,7 @@ public class Merge : ICommand
 
 		ListPool<MapSchematic>.Shared.Return(maps);
 
-		string path = Path.Combine(ProjectMER.MapsDir, $"{mapName}.yml");
+		string path = Path.Combine(MER.MapsDir, $"{mapName}.yml");
 		File.WriteAllText(path, YamlParser.Serializer.Serialize(outputMap));
 
 		response = $"You've successfully merged {arguments.Count - 1} maps into one!";

@@ -1,4 +1,4 @@
-namespace ProjectMER.Features.Enums;
+namespace MER.Features.Enums;
 
 public enum LockerType
 {

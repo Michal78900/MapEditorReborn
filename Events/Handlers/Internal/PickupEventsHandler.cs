@@ -4,10 +4,10 @@ using InventorySystem.Items.Firearms.Modules;
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Objects;
+using MER.Features.Objects;
 using FirearmPickup = LabApi.Features.Wrappers.FirearmPickup;
 
-namespace ProjectMER.Events.Handlers.Internal;
+namespace MER.Events.Handlers.Internal;
 
 public class PickupEventsHandler : CustomEventsHandler
 {

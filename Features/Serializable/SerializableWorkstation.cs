@@ -2,10 +2,10 @@ using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Wrappers;
 using MapGeneration.Distributors;
 using Mirror;
-using ProjectMER.Features.Extensions;
+using MER.Features.Extensions;
 using UnityEngine;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableWorkstation : SerializableObject
 {

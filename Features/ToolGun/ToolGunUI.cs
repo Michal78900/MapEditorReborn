@@ -2,14 +2,14 @@ using System.Reflection;
 using System.Text;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
+using MER.Features.Enums;
+using MER.Features.Extensions;
+using MER.Features.Objects;
 using UnityEngine;
 using UserSettings.ServerSpecific;
 using YamlDotNet.Serialization;
 
-namespace ProjectMER.Features.ToolGun;
+namespace MER.Features.ToolGun;
 
 public static class ToolGunUI
 {

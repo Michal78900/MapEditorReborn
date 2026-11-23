@@ -1,12 +1,12 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.ToolGun;
+using MER.Features.Objects;
+using MER.Features.ToolGun;
 using UnityEngine;
-using static ProjectMER.Features.Extensions.StructExtensions;
+using static MER.Features.Extensions.StructExtensions;
 
-namespace ProjectMER.Commands.Modifying.Position.SubCommands;
+namespace MER.Commands.Modifying.Position.SubCommands;
 
 /// <summary>
 /// Modifies object's position by setting it to a certain value.

@@ -1,9 +1,9 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Commands.Modifying.Rotation.SubCommands;
+using MER.Commands.Modifying.Rotation.SubCommands;
 
-namespace ProjectMER.Commands.Modifying.Rotation;
+namespace MER.Commands.Modifying.Rotation;
 
 /// <summary>
 /// Command used for modifing object's rotation.

@@ -7,7 +7,7 @@ using UnityEngine;
 using LightSourceToy = AdminToys.LightSourceToy;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features;
+namespace MER.Features;
 
 public static class PrefabManager
 {

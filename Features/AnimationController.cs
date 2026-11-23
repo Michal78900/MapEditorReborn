@@ -1,7 +1,7 @@
-using ProjectMER.Features.Objects;
+using MER.Features.Objects;
 using UnityEngine;
 
-namespace ProjectMER.Features;
+namespace MER.Features;
 
 // <summary>
 /// A class which handles everything related to Unity's animation system applied to <see cref="SchematicObject"/>s.

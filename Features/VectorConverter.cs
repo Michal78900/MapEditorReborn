@@ -1,10 +1,10 @@
-using ProjectMER.Features.Extensions;
+using MER.Features.Extensions;
 using UnityEngine;
 using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace ProjectMER.Features;
+namespace MER.Features;
 
 public sealed class VectorConverter : IYamlTypeConverter
 {

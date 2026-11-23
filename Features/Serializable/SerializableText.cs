@@ -1,13 +1,13 @@
 using AdminToys;
 using LabApi.Features.Wrappers;
 using Mirror;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Interfaces;
+using MER.Features.Extensions;
+using MER.Features.Interfaces;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 using TextToy = AdminToys.TextToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableText : SerializableObject, IIndicatorDefinition
 {

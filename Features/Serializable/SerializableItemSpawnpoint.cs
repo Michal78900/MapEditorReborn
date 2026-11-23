@@ -3,13 +3,13 @@ using InventorySystem.Items.Firearms.Modules;
 using InventorySystem.Items.Pickups;
 using LabApi.Features.Wrappers;
 using MEC;
-using ProjectMER.Events.Handlers.Internal;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Interfaces;
+using MER.Events.Handlers.Internal;
+using MER.Features.Extensions;
+using MER.Features.Interfaces;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableItemSpawnpoint : SerializableObject, IIndicatorDefinition
 {

@@ -1,7 +1,7 @@
 using LabApi.Features.Wrappers;
 using UnityEngine;
 
-namespace ProjectMER.Features.Interfaces;
+namespace MER.Features.Interfaces;
 
 public interface IIndicatorDefinition
 {

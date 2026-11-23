@@ -1,7 +1,7 @@
 using LabApi.Events.Arguments.Interfaces;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Features.Serializable.Schematics;
 
-namespace ProjectMER.Events.Arguments;
+namespace MER.Events.Arguments;
 
 public class SchematicSpawningEventArgs : EventArgs, ICancellableEvent
 {

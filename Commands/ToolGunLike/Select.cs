@@ -1,12 +1,12 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.ToolGun;
+using MER.Features;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Commands.ToolGunLike;
+namespace MER.Commands.ToolGunLike;
 
 /// <summary>
 /// Command used for selecting the objects.

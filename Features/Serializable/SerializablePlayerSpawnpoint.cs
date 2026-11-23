@@ -1,14 +1,14 @@
 using AdminToys;
 using LabApi.Features.Wrappers;
 using PlayerRoles;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Interfaces;
+using MER.Features.Extensions;
+using MER.Features.Interfaces;
 using Respawning.Objectives;
 using UnityEngine;
 using YamlDotNet.Serialization;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializablePlayerSpawnpoint : SerializableObject, IIndicatorDefinition
 {

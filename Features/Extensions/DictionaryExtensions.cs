@@ -1,4 +1,4 @@
-namespace ProjectMER.Features.Extensions;
+namespace MER.Features.Extensions;
 
 public static class DictionaryExtensions
 {

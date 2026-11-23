@@ -1,9 +1,9 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.ToolGun;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Commands;
+namespace MER.Commands;
 
 public class ToggleToolGun : ICommand
 {

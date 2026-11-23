@@ -2,15 +2,15 @@ using InventorySystem.Items.Pickups;
 using MapGeneration.Distributors;
 using MEC;
 using Mirror;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Extensions;
+using MER.Features.Enums;
+using MER.Features.Extensions;
 using UnityEngine;
 
 using Room = LabApi.Features.Wrappers.Room;
 using LabApiLocker = LabApi.Features.Wrappers.Locker;
 using LapApiLockerChamber = LabApi.Features.Wrappers.LockerChamber;
 
-namespace ProjectMER.Features.Serializable.Lockers;
+namespace MER.Features.Serializable.Lockers;
 
 public class SerializableLocker : SerializableObject
 {

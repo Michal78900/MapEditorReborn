@@ -2,15 +2,15 @@ using System.Text;
 using CommandSystem;
 using LabApi.Features.Permissions;
 using NorthwoodLib.Pools;
-using ProjectMER.Commands.Map;
-using ProjectMER.Commands.Modifying;
-using ProjectMER.Commands.Modifying.Position;
-using ProjectMER.Commands.Modifying.Rotation;
-using ProjectMER.Commands.Modifying.Scale;
-using ProjectMER.Commands.ToolGunLike;
-using ProjectMER.Commands.Utility;
+using MER.Commands.Map;
+using MER.Commands.Modifying;
+using MER.Commands.Modifying.Position;
+using MER.Commands.Modifying.Rotation;
+using MER.Commands.Modifying.Scale;
+using MER.Commands.ToolGunLike;
+using MER.Commands.Utility;
 
-namespace ProjectMER.Commands;
+namespace MER.Commands;
 
 /// <summary>
 /// The base parent command.

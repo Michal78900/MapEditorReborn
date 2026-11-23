@@ -1,6 +1,6 @@
 using Interactables.Interobjects.DoorUtils;
 
-namespace ProjectMER.Features.Serializable.Lockers;
+namespace MER.Features.Serializable.Lockers;
 
 public class SerializableLockerChamber
 {

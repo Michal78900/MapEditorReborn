@@ -1,13 +1,13 @@
 using System;
 using AdminToys;
 using LabApi.Features.Wrappers;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Interfaces;
-using ProjectMER.Features.Objects;
+using MER.Features.Extensions;
+using MER.Features.Interfaces;
+using MER.Features.Objects;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace ProjectMER.Features.Serializable;
+namespace MER.Features.Serializable;
 
 public class SerializableTeleport : SerializableObject, IIndicatorDefinition
 {

@@ -1,12 +1,12 @@
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.CustomHandlers;
 using MEC;
-using ProjectMER.Features;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.ToolGun;
+using MER.Features;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.ToolGun;
 
-namespace ProjectMER.Events.Handlers.Internal;
+namespace MER.Events.Handlers.Internal;
 
 public class GenericEventsHandler : CustomEventsHandler
 {

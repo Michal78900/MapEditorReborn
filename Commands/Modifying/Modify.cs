@@ -6,14 +6,14 @@ using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
-using ProjectMER.Features;
-using ProjectMER.Features.Extensions;
-using ProjectMER.Features.Objects;
-using ProjectMER.Features.Serializable;
-using ProjectMER.Features.ToolGun;
+using MER.Features;
+using MER.Features.Extensions;
+using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.ToolGun;
 using Utils.NonAllocLINQ;
 
-namespace ProjectMER.Commands.Modifying;
+namespace MER.Commands.Modifying;
 
 /// <summary>
 /// Command used for modifying the objects.

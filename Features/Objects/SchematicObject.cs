@@ -1,14 +1,14 @@
 using AdminToys;
 using Mirror;
-using ProjectMER.Events.Handlers;
-using ProjectMER.Features.Enums;
-using ProjectMER.Features.Serializable.Schematics;
+using MER.Events.Handlers;
+using MER.Features.Enums;
+using MER.Features.Serializable.Schematics;
 using UnityEngine;
 using Utf8Json;
 using Utils.NonAllocLINQ;
 using Object = UnityEngine.Object;
 
-namespace ProjectMER.Features.Objects;
+namespace MER.Features.Objects;
 
 public class SchematicObject : MonoBehaviour
 {
