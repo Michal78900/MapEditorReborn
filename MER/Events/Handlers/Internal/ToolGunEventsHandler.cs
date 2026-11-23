@@ -38,22 +38,19 @@ public class ToolGunEventsHandler : CustomEventsHandler
 				if (player.IsHost)
 					continue;
 
-				string? objectPanel;
-				string? toolPanel;
+				HudContent content;
 				try
 				{
-					objectPanel = ToolGunUI.GetObjectPanel(player);
-					toolPanel = ToolGunUI.GetToolPanel(player);
+					content = ToolGunUI.Build(player);
 				}
 				catch (Exception e)
 				{
 					Logger.Error(e);
-					objectPanel = null;
-					toolPanel = "<color=red>ERROR: Check server console</color>";
+					content = new HudContent(null, "<color=red>ERROR: Check server console</color>", null, null, null, null);
 				}
 
 				ToolGunDisplay display;
-				if (objectPanel == null && toolPanel == null)
+				if (content.IsEmpty)
 				{
 					// Don't create a canvas for players that never used the tool gun.
 					if (!ToolGunDisplay.TryGet(player, out display))
@@ -66,7 +63,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 
 				try
 				{
-					display.Update(objectPanel, toolPanel);
+					display.Update(content);
 				}
 				catch (Exception e)
 				{

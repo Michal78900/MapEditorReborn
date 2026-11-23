@@ -15,20 +15,22 @@ public class ToolGunDisplay
 {
 	private static readonly Dictionary<Player, ToolGunDisplay> Displays = [];
 
-	private const float FontSize = 16f;
+	private static readonly Color PanelBackground = new(0f, 0f, 0f, 0.5f);
 
 	public DisplayCanvas Canvas { get; }
 
 	private readonly ReferenceHub _hub;
-	private readonly DisplayElement _objectPanel;
-	private readonly DisplayText _objectText;
-	private readonly DisplayElement _toolRow;
-	private readonly DisplayText _toolText;
+	private readonly Section _object;
+	private readonly ElementVisibility _toolColumn;
+	private readonly Section _toolMode;
+	private readonly ElementVisibility _carouselRow;
+	private readonly TextCell _carouselPrevious;
+	private readonly TextCell _carouselCurrent;
+	private readonly TextCell _carouselNext;
+	private readonly Section _toolInfo;
+	private readonly Section _maps;
+	private readonly Section _controls;
 
-	private string? _lastObject;
-	private string? _lastTool;
-	private bool _objectShown;
-	private bool _toolShown;
 	private bool _constructed;
 
 	private ToolGunDisplay(Player player)
@@ -48,38 +50,78 @@ public class ToolGunDisplay
 		Canvas.Position.Right = 0f;
 
 		// Selected object panel (left side).
-		_objectPanel = Canvas.AddElement();
-		_objectPanel.Position.Position = Position.Absolute;
-		_objectPanel.Position.Left = Length.Percent(1.5f);
-		_objectPanel.Position.Top = Length.Percent(25f);
-		_objectPanel.Size.MaxWidth = Length.Percent(40f);
-		_objectPanel.Background.Color = new Color(0f, 0f, 0f, 0.5f);
-		_objectPanel.Border.Radius = 6f;
-		_objectPanel.Spacing.PaddingTop = 6f;
-		_objectPanel.Spacing.PaddingBottom = 6f;
-		_objectPanel.Spacing.PaddingLeft = 10f;
-		_objectPanel.Spacing.PaddingRight = 10f;
-		_objectPanel.Display.Display = DisplayStyle.None;
+		DisplayElement objectPanel = CreatePanel();
+		objectPanel.Position.Left = Length.Percent(1.5f);
+		objectPanel.Position.Top = Length.Percent(25f);
+		objectPanel.Size.MaxWidth = Length.Percent(40f);
+		_object = new Section(objectPanel, TextAnchor.UpperLeft, 16f);
 
-		_objectText = _objectPanel.AddText();
-		StyleText(_objectText, TextAnchor.UpperLeft);
+		// Tool gun mode / type carousel / aim / position / room (bottom center column).
+		DisplayElement toolColumn = Canvas.AddElement();
+		toolColumn.Position.Position = Position.Absolute;
+		toolColumn.Position.Left = 0f;
+		toolColumn.Position.Right = 0f;
+		toolColumn.Position.Bottom = Length.Percent(3f);
+		toolColumn.Flex.Direction = FlexDirection.Column;
+		toolColumn.Align.AlignItems = Align.Center;
+		_toolColumn = new ElementVisibility(toolColumn);
 
-		// Tool gun mode / position / room (bottom center).
-		_toolRow = Canvas.AddElement();
-		_toolRow.Position.Position = Position.Absolute;
-		_toolRow.Position.Left = 0f;
-		_toolRow.Position.Right = 0f;
-		_toolRow.Position.Bottom = Length.Percent(12f);
-		_toolRow.Align.AlignItems = Align.Center;
-		_toolRow.Align.JustifyContent = Justify.Center;
-		_toolRow.Display.Display = DisplayStyle.None;
+		_toolMode = new Section(toolColumn.AddElement(), TextAnchor.LowerCenter, 16f);
 
-		_toolText = _toolRow.AddText();
-		StyleText(_toolText, TextAnchor.LowerCenter);
+		// The left and right cells share the same basis and grow factor, so they always get equal widths
+		// and the current type stays exactly centered regardless of the neighbour name lengths.
+		DisplayElement carouselRow = toolColumn.AddElement();
+		carouselRow.Flex.Direction = FlexDirection.Row;
+		carouselRow.Size.Width = Length.Percent(50f);
+		carouselRow.Align.AlignItems = Align.Center;
+		_carouselRow = new ElementVisibility(carouselRow);
+
+		_carouselPrevious = new TextCell(carouselRow.AddText(), TextAnchor.MiddleRight, 16f);
+		_carouselPrevious.Element.Flex.Grow = 1f;
+		_carouselPrevious.Element.Flex.Basis = 0f;
+
+		_carouselCurrent = new TextCell(carouselRow.AddText(), TextAnchor.MiddleCenter, 16f);
+		_carouselCurrent.Element.Flex.Shrink = 0f;
+		_carouselCurrent.Element.Spacing.MarginLeft = 16f;
+		_carouselCurrent.Element.Spacing.MarginRight = 16f;
+
+		_carouselNext = new TextCell(carouselRow.AddText(), TextAnchor.MiddleLeft, 16f);
+		_carouselNext.Element.Flex.Grow = 1f;
+		_carouselNext.Element.Flex.Basis = 0f;
+
+		_toolInfo = new Section(toolColumn.AddElement(), TextAnchor.UpperCenter, 16f);
+
+		// Loaded maps (top right).
+		DisplayElement mapsPanel = CreatePanel();
+		mapsPanel.Position.Right = Length.Percent(1.5f);
+		mapsPanel.Position.Top = Length.Percent(3f);
+		mapsPanel.Size.MaxWidth = Length.Percent(30f);
+		_maps = new Section(mapsPanel, TextAnchor.UpperRight, 14f);
+
+		// Controls cheat sheet (bottom right).
+		DisplayElement controls = Canvas.AddElement();
+		controls.Position.Position = Position.Absolute;
+		controls.Position.Right = Length.Percent(1.5f);
+		controls.Position.Bottom = Length.Percent(3f);
+		controls.Display.Opacity = 0.7f;
+		_controls = new Section(controls, TextAnchor.LowerRight, 13f);
 
 		Canvas.OnPlayerCanvasConstructed += OnConstructed;
 		Canvas.Spawn(_hub);
 		Logger.Debug($"Tool gun canvas spawned for {player.Nickname}.");
+	}
+
+	private DisplayElement CreatePanel()
+	{
+		DisplayElement panel = Canvas.AddElement();
+		panel.Position.Position = Position.Absolute;
+		panel.Background.Color = PanelBackground;
+		panel.Border.Radius = 6f;
+		panel.Spacing.PaddingTop = 6f;
+		panel.Spacing.PaddingBottom = 6f;
+		panel.Spacing.PaddingLeft = 10f;
+		panel.Spacing.PaddingRight = 10f;
+		return panel;
 	}
 
 	private void OnConstructed(NetworkConnectionToClient connection)
@@ -91,45 +133,33 @@ public class ToolGunDisplay
 		Logger.Debug($"Tool gun canvas constructed for {_hub.nicknameSync.MyNick}.");
 	}
 
-	private static void StyleText(DisplayText text, TextAnchor anchor)
-	{
-		text.Text.Font = FontType.LiberationSans;
-		text.Text.FontSize = FontSize;
-		text.Text.Color = Color.white;
-		text.Text.Align = anchor;
-		text.Text.OutlineWidth = 0.15f;
-		text.Text.OutlineColor = Color.black;
-	}
-
 	/// <summary>
-	/// Updates the HUD sections. A <see langword="null"/> or empty value hides the section.
+	/// Updates every HUD section. A <see langword="null"/> or empty value hides the section.
 	/// Only values that actually changed are sent to the client.
 	/// </summary>
-	public void Update(string? objectContent, string? toolContent)
+	public void Update(HudContent content)
 	{
 		// Changes made while the client is still constructing the canvas are never sent to it,
-		// so wait until construction finishes. Until then the client state matches the initial caches.
+		// so wait until construction finishes. Until then the client state matches the initial section state.
 		if (!_constructed)
 			return;
 
-		UpdateSection(_objectPanel, _objectText, objectContent, ref _lastObject, ref _objectShown);
-		UpdateSection(_toolRow, _toolText, toolContent, ref _lastTool, ref _toolShown);
-	}
+		_object.Set(content.Object);
 
-	private static void UpdateSection(DisplayElement container, DisplayText text, string? content, ref string? last, ref bool shown)
-	{
-		bool show = !string.IsNullOrEmpty(content);
-		if (show && content != last)
+		_toolColumn.Set(content.ToolMode != null || content.ToolInfo != null);
+		_toolMode.Set(content.ToolMode);
+		_toolInfo.Set(content.ToolInfo);
+
+		if (content.Carousel is CarouselContent carousel)
 		{
-			text.Content = content!;
-			last = content;
+			_carouselPrevious.Set(carousel.Previous);
+			_carouselCurrent.Set(carousel.Current);
+			_carouselNext.Set(carousel.Next);
 		}
 
-		if (show == shown)
-			return;
-
-		container.Display.Display = show ? DisplayStyle.Flex : DisplayStyle.None;
-		shown = show;
+		_carouselRow.Set(content.Carousel != null);
+		_maps.Set(content.Maps);
+		_controls.Set(content.Controls);
 	}
 
 	public static bool TryGet(Player player, out ToolGunDisplay display) => Displays.TryGetValue(player, out display);
@@ -171,6 +201,77 @@ public class ToolGunDisplay
 		catch (Exception e)
 		{
 			Logger.Debug($"Failed to destroy tool gun canvas: {e.Message}");
+		}
+	}
+
+	/// <summary>
+	/// Toggles an element between displayed and collapsed, sending only actual changes.
+	/// </summary>
+	private sealed class ElementVisibility(DisplayElement element)
+	{
+		private bool _shown = Hide(element);
+
+		private static bool Hide(DisplayElement element)
+		{
+			element.Display.Display = DisplayStyle.None;
+			return false;
+		}
+
+		public void Set(bool show)
+		{
+			if (show == _shown)
+				return;
+
+			element.Display.Display = show ? DisplayStyle.Flex : DisplayStyle.None;
+			_shown = show;
+		}
+	}
+
+	/// <summary>
+	/// A styled text element that only sends its content when it changes.
+	/// </summary>
+	private sealed class TextCell
+	{
+		public DisplayText Element { get; }
+
+		private string? _last;
+
+		public TextCell(DisplayText element, TextAnchor anchor, float fontSize)
+		{
+			Element = element;
+			Element.Text.Font = FontType.LiberationSans;
+			Element.Text.FontSize = fontSize;
+			Element.Text.Color = Color.white;
+			Element.Text.Align = anchor;
+			Element.Text.OutlineWidth = 0.15f;
+			Element.Text.OutlineColor = Color.black;
+		}
+
+		public void Set(string content)
+		{
+			if (content == _last)
+				return;
+
+			Element.Content = content;
+			_last = content;
+		}
+	}
+
+	/// <summary>
+	/// A container with a single text cell, collapsed when it has no content.
+	/// </summary>
+	private sealed class Section(DisplayElement container, TextAnchor anchor, float fontSize)
+	{
+		private readonly ElementVisibility _visibility = new(container);
+		private readonly TextCell _text = new(container.AddText(), anchor, fontSize);
+
+		public void Set(string? content)
+		{
+			bool show = !string.IsNullOrEmpty(content);
+			if (show)
+				_text.Set(content!);
+
+			_visibility.Set(show);
 		}
 	}
 }
