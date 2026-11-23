@@ -6,73 +6,46 @@ using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
 using UnityEngine;
-using YamlDotNet.Serialization;
 
 namespace MER.Features.ToolGun;
 
 public static class ToolGunUI
 {
-	public static string GetHintHUD(Player player)
+	/// <summary>
+	/// Builds the selected object panel content, or <see langword="null"/> if nothing is selected.
+	/// </summary>
+	public static string? GetObjectPanel(Player player)
 	{
+		if (!ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject mapEditorObject) || mapEditorObject == null)
+			return null;
+
+		object instance = mapEditorObject.GetType().GetField("Base").GetValue(mapEditorObject);
+		List<PropertyInfo> properties = instance.GetType().GetProperties().ToList();
+
 		StringBuilder sb = StringBuilderPool.Shared.Rent();
 
-		sb.Append("<font=\"LiberationSans SDF\">");
-
-		int offset = 0;
-		object instance = null!;
-		List<PropertyInfo> properties = [];
-		if (ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject mapEditorObject) && mapEditorObject != null)
-		{
-			instance = mapEditorObject.GetType().GetField("Base").GetValue(mapEditorObject);
-			properties = instance.GetType().GetProperties().ToList();
-			offset = properties.Count - properties.Count(x => Attribute.IsDefined(x, typeof(YamlIgnoreAttribute))) + 2 + 2;
-		}
-
-		for (int i = 0; i < 36 - offset; i++)
-		{
-			sb.Append("<size=50%> </size>");
-			sb.AppendLine();
-		}
-
-		if (mapEditorObject != null)
-		{
-			sb.Append($"<size=50%>MapName: {MapUtils.GetColoredMapName(mapEditorObject.MapName)}</size>");
-			sb.AppendLine();
-			sb.Append($"<size=50%>ID: {MapUtils.GetColoredString(mapEditorObject.Id)}</size>");
-			sb.AppendLine();
-		}
+		sb.Append("MapName: ").Append(MapUtils.GetColoredMapName(mapEditorObject.MapName)).Append('\n');
+		sb.Append("ID: ").Append(MapUtils.GetColoredString(mapEditorObject.Id));
 
 		foreach (string property in properties.GetColoredProperties(instance))
-			{
-				sb.Append($"<size=50%>");
-				sb.Append(property);
-				sb.Append("</size>");
-				sb.AppendLine();
-			}
+			sb.Append('\n').Append(property);
 
-		if (offset > 0)
-			sb.AppendLine();
+		return StringBuilderPool.Shared.ToStringReturn(sb);
+	}
 
+	/// <summary>
+	/// Builds the tool gun panel content (mode, position, room), or <see langword="null"/> if the player isn't holding the tool gun.
+	/// </summary>
+	public static string? GetToolPanel(Player player)
+	{
 		if (!player.CurrentItem.IsToolGun(out ToolGunItem toolGun))
-			return StringBuilderPool.Shared.ToStringReturn(sb);
+			return null;
 
-		sb.Append($"<size=50%>");
-		sb.Append(GetToolGunModeString(player, toolGun));
-		sb.Append("</size>");
+		StringBuilder sb = StringBuilderPool.Shared.Rent();
 
-		sb.AppendLine();
-
-
-		sb.Append($"<size=50%>");
-		sb.Append($"{player.Position:F3}");
-		sb.Append("</size>");
-
-		sb.AppendLine();
-
-		sb.Append($"<size=50%>");
+		sb.Append(GetToolGunModeString(player, toolGun)).Append('\n');
+		sb.Append($"{player.Position:F3}").Append('\n');
 		sb.Append(GetRoomString(player));
-		sb.Append("</size>");
-		sb.Append("</font>");
 
 		return StringBuilderPool.Shared.ToStringReturn(sb);
 	}

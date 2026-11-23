@@ -18,6 +18,8 @@
     <Reference Include="UnityEngine.AssetBundleModule" />
     <Reference Include="UnityEngine.AudioModule" />
     <Reference Include="UnityEngine.PhysicsModule" />
+    <Reference Include="UnityEngine.UIElementsModule" />
+    <Reference Include="UnityEngine.TextRenderingModule" />
     <Reference Include="Unity.TextMeshPro" />
     <Reference Include="Mirror" />
     <Reference Include="Northwood.SCPSL" Publicize="true" />

@@ -6,7 +6,6 @@ using LabApi.Events.CustomHandlers;
 using LabApi.Features.Wrappers;
 using MEC;
 using MER.Features.Extensions;
-using MER.Features.Objects;
 using MER.Features.ToolGun;
 
 namespace MER.Events.Handlers.Internal;
@@ -15,9 +14,16 @@ public class ToolGunEventsHandler : CustomEventsHandler
 {
 	private static CoroutineHandle _toolGunCoroutine;
 
+	public override void OnServerWaitingForPlayers()
+	{
+		Timing.KillCoroutines(_toolGunCoroutine);
+		ToolGunDisplay.Clear();
+	}
+
 	public override void OnServerRoundStarted()
 	{
 		Timing.KillCoroutines(_toolGunCoroutine);
+		ToolGunDisplay.Clear();
 		_toolGunCoroutine = Timing.RunCoroutine(ToolGunGUI());
 	}
 
@@ -29,21 +35,43 @@ public class ToolGunEventsHandler : CustomEventsHandler
 
 			foreach (Player player in Player.List)
 			{
-				if (!player.CurrentItem.IsToolGun(out ToolGunItem _) && !ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject _))
+				if (player.IsHost)
 					continue;
 
-				string hud;
+				string? objectPanel;
+				string? toolPanel;
 				try
 				{
-					hud = ToolGunUI.GetHintHUD(player);
+					objectPanel = ToolGunUI.GetObjectPanel(player);
+					toolPanel = ToolGunUI.GetToolPanel(player);
 				}
 				catch (Exception e)
 				{
 					Logger.Error(e);
-					hud = "ERROR: Check server console";
+					objectPanel = null;
+					toolPanel = "<color=red>ERROR: Check server console</color>";
 				}
 
-				player.SendHint(hud, 0.25f);
+				ToolGunDisplay display;
+				if (objectPanel == null && toolPanel == null)
+				{
+					// Don't create a canvas for players that never used the tool gun.
+					if (!ToolGunDisplay.TryGet(player, out display))
+						continue;
+				}
+				else
+				{
+					display = ToolGunDisplay.Get(player);
+				}
+
+				try
+				{
+					display.Update(objectPanel, toolPanel);
+				}
+				catch (Exception e)
+				{
+					Logger.Error(e);
+				}
 			}
 		}
 	}
@@ -52,6 +80,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 	{
 		ToolGunHandler.PlayerSelectedObjectDict.Remove(ev.Player);
 		ToolGunHandler.RecentObjectIds.Remove(ev.Player);
+		ToolGunDisplay.Remove(ev.Player);
 	}
 
 	public override void OnPlayerDryFiringWeapon(PlayerDryFiringWeaponEventArgs ev)
