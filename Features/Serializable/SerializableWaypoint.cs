@@ -36,7 +36,7 @@ public class SerializableWaypoint : SerializableObject, IIndicatorDefinition
 		Quaternion rotation = room.GetAbsoluteRotation(Rotation);
 
 		primitive.NetworkPrimitiveFlags = PrimitiveFlags.None;
-		primitive.NetworkPrimitiveType = PrimitiveType.Cube;
+		primitive.NetworkPrimitiveType = PrimitiveToyType.Cube;
 		primitive.transform.localScale = Scale;
 		primitive.transform.SetPositionAndRotation(position, rotation);
 

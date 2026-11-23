@@ -62,15 +62,15 @@ public class SerializableInteractable : SerializableObject, IIndicatorDefinition
 		return cube.gameObject;
 	}
 
-	private PrimitiveType PrimitiveType
+	private PrimitiveToyType PrimitiveType
 	{
 		get
 		{
-			PrimitiveType primitiveType = ColliderShape switch
+			PrimitiveToyType primitiveType = ColliderShape switch
 			{
-				ColliderShape.Box => PrimitiveType.Cube,
-				ColliderShape.Sphere => PrimitiveType.Sphere,
-				ColliderShape.Capsule => PrimitiveType.Capsule,
+				ColliderShape.Box => PrimitiveToyType.Cube,
+				ColliderShape.Sphere => PrimitiveToyType.Sphere,
+				ColliderShape.Capsule => PrimitiveToyType.Capsule,
 				_ => throw new InvalidOperationException(),
 			};
 
