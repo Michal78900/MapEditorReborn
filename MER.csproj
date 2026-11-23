@@ -24,6 +24,7 @@
     <Reference Include="YamlDotNet" />
     <Reference Include="NorthwoodLib" />
     <Reference Include="LabApi" />
+    <Reference Include="Utf8Json" />
   </ItemGroup>
 
   <ItemGroup>
