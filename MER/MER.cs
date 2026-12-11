@@ -44,8 +44,6 @@ public class MER : Plugin<Config>
 	public override void Enable()
 	{
 		Singleton = this;
-		_harmony = new Harmony($"michal78900.mapEditorReborn-{DateTime.Now.Ticks}");
-		_harmony.PatchAll();
 
 		PluginDir = Path.Combine(PathManager.Configs.FullName, "MER");
 		MapsDir = Path.Combine(PluginDir, "Maps");

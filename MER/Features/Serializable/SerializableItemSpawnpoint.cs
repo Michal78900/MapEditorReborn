@@ -43,7 +43,7 @@ public class SerializableItemSpawnpoint : SerializableObject, IIndicatorDefiniti
 
 		for (int i = 0; i < NumberOfItems; i++)
 		{
-			Pickup pickup = Pickup.Create(ItemType, position, rotation, Scale)!;
+			Pickup pickup = Pickup.Create(ItemType, position, rotation, Scale, false)!;
 
 			pickup.Transform.parent = itemSpawnPoint.transform;
 			if (Weight != -1)
