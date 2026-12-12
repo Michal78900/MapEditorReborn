@@ -112,14 +112,13 @@ public class MER : Plugin<Config>
 	public override void Disable()
 	{
 		Singleton = null!;
-		_harmony.UnpatchAll();
 
 		CustomHandlersManager.UnregisterEventsHandler(GenericEventsHandler);
 		CustomHandlersManager.UnregisterEventsHandler(ToolGunEventsHandler);
 		CustomHandlersManager.UnregisterEventsHandler(AcionOnEventHandlers);
 		CustomHandlersManager.UnregisterEventsHandler(PickupEventsHandler);
 
-		_harmony.UnpatchAll();
+		_harmony.UnpatchAll(_harmony.Id);
 		_mapFileSystemWatcher?.Dispose();
 	}
 
