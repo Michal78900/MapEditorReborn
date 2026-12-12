@@ -20,7 +20,7 @@ public class ActionOnEventHandlers : CustomEventsHandler
 	public override void OnWarheadStopped(WarheadStoppedEventArgs ev) => HandleActionList(Config.OnWarheadStopped);
 	public override void OnWarheadDetonated(WarheadDetonatedEventArgs ev) => HandleActionList(Config.OnWarheadDetonated);
 
-	private void HandleActionList(List<string> list)
+	private static void HandleActionList(List<string> list)
 	{
 		foreach (string element in list)
 		{
@@ -34,7 +34,7 @@ public class ActionOnEventHandlers : CustomEventsHandler
 				case "l":
 					{
 						List<string> allMaps = ListPool<string>.Shared.Rent(Directory.GetFiles(MER.MapsDir).Select(Path.GetFileNameWithoutExtension));
-						HandleMapLoading(argument, allMaps);
+						HandleMaps(argument, allMaps, x => MapUtils.LoadMap(x));
 						ListPool<string>.Shared.Return(allMaps);
 						continue;
 					}
@@ -43,7 +43,7 @@ public class ActionOnEventHandlers : CustomEventsHandler
 				case "unl":
 					{
 						List<string> allMaps = ListPool<string>.Shared.Rent(MapUtils.LoadedMaps.Keys);
-						HandleMapUnloading(argument, allMaps);
+						HandleMaps(argument, allMaps, x => MapUtils.UnloadMap(x));
 						ListPool<string>.Shared.Return(allMaps);
 						continue;
 					}
@@ -64,47 +64,20 @@ public class ActionOnEventHandlers : CustomEventsHandler
 		}
 	}
 
-	private void HandleMapLoading(string argument, List<string> allMaps)
+	private static void HandleMaps(string argument, List<string> allMaps, Action<string> action)
 	{
-		string[] orSplit = argument.Split('|', '|');
-		string[] andSplit = argument.Split(',');
-
-		if (orSplit.Length > 1 || andSplit.Length > 1)
+		foreach (string group in argument.Split(','))
 		{
-			if (andSplit.Length > orSplit.Length)
-				andSplit.ForEach(x => HandleMapLoading(x, allMaps));
-			else
-				HandleMapLoading(orSplit.RandomItem(), allMaps);
+			string[] options = group.Split(["||"], StringSplitOptions.None).Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
+			if (options.Length == 0)
+				continue;
 
-			return;
-		}
-
-		foreach (string mapName in allMaps)
-		{
-			if (Regex.IsMatch(mapName, WildCardToRegular(argument)))
-				MapUtils.LoadMap(mapName);
-		}
-	}
-
-	private void HandleMapUnloading(string argument, List<string> allMaps)
-	{
-		string[] orSplit = argument.Split('|', '|');
-		string[] andSplit = argument.Split(',');
-
-		if (orSplit.Length > 1 || andSplit.Length > 1)
-		{
-			if (andSplit.Length > orSplit.Length)
-				andSplit.ForEach(x => HandleMapLoading(x, allMaps));
-			else
-				HandleMapLoading(orSplit.RandomItem(), allMaps);
-
-			return;
-		}
-
-		foreach (string mapName in allMaps)
-		{
-			if (Regex.IsMatch(mapName, WildCardToRegular(argument)))
-				MapUtils.UnloadMap(mapName);
+			string pattern = WildCardToRegular(options.RandomItem());
+			foreach (string mapName in allMaps)
+			{
+				if (Regex.IsMatch(mapName, pattern))
+					action(mapName);
+			}
 		}
 	}
 

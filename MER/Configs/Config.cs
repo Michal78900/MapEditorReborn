@@ -31,11 +31,14 @@ public class Config
 	"# - load:VariantA||VariantB||VariantC\n" +
 	"#   Loads ONE of the maps listed, chances are equal, you can increase them by typing same map name multiple times\n" +
 	"# \n" +
+	"# - load:LczA||LczB,HczMap\n" +
+	"#   Commas split the list into groups and every group is used. Within a group, || picks one map at random. This loads HczMap and either LczA or LczB\n" +
+	"# \n" +
 	"# - load:*\n" +
 	"#   Loads all saved maps\n" +
 	"# \n" +
 	"# - unload:*\n" +
-	"#   Loads all loaded maps, including the Untitled one\n" +
+	"#   Unloads all loaded maps, including the Untitled one\n" +
 	"# \n" +
 	"# Console command\n" +
 	"# You can use it to run a custom console command. Remote Admin commands must be prefixed with \"/\"\n" +
