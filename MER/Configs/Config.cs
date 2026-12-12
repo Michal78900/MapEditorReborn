@@ -19,34 +19,34 @@ public class Config
 	"# Map loading/unloading\n" +
 	"# You can use it to load or unload a map on demand. It supports basic pattern matching, loading/unloading multiple maps or loading/unloading a random map from a list. Loading the same map again reloads it. Unloading the already unloaded map won't do anything.\n" +
 	"# \n" +
-	"# - load:CoolMap\n" +
+	"# - 'load:CoolMap'\n" +
 	"#   Loads a map that is called CoolMap\n" +
 	"# \n" +
-	"# - unload:CoolMap\n" +
+	"# - 'unload:CoolMap'\n" +
 	"#   Unloads a map that is called CoolMap\n" +
 	"# \n" +
-	"# - load:LczMap,HczMap,EzMap\n" +
+	"# - 'load:LczMap,HczMap,EzMap'\n" +
 	"#   Loads ALL of the maps listed. You can also just load them individualy with multiple loads.\n" +
 	"# \n" +
-	"# - load:VariantA||VariantB||VariantC\n" +
+	"# - 'load:VariantA||VariantB||VariantC'\n" +
 	"#   Loads ONE of the maps listed, chances are equal, you can increase them by typing same map name multiple times\n" +
 	"# \n" +
-	"# - load:LczA||LczB,HczMap\n" +
+	"# - 'load:LczA||LczB,HczMap'\n" +
 	"#   Commas split the list into groups and every group is used. Within a group, || picks one map at random. This loads HczMap and either LczA or LczB\n" +
 	"# \n" +
-	"# - load:*\n" +
+	"# - 'load:*'\n" +
 	"#   Loads all saved maps\n" +
 	"# \n" +
-	"# - unload:*\n" +
+	"# - 'unload:*'\n" +
 	"#   Unloads all loaded maps, including the Untitled one\n" +
 	"# \n" +
 	"# Console command\n" +
 	"# You can use it to run a custom console command. Remote Admin commands must be prefixed with \"/\"\n" +
 	"# \n" +
-	"# - console:buildinfo\n" +
+	"# - 'console:buildinfo'\n" +
 	"#   Prints a buildinfo of the server\n" +
 	"# \n" +
-	"# - console:/bc 10 MER is cool\n" +
+	"# - 'console:/bc 10 MER is cool'\n" +
 	"#   Sends a broadcast to all players\n"
 	)]
 	public List<string> OnWaitingForPlayers { get; set; } = [];
