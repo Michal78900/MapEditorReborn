@@ -2,6 +2,7 @@ global using Logger = LabApi.Features.Console.Logger;
 
 using HarmonyLib;
 using LabApi.Events.CustomHandlers;
+using LabApi.Features;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using MEC;
@@ -130,5 +131,5 @@ public class MER : Plugin<Config>
 
 	public override Version Version => new Version(2025, 11, 2, 1);
 
-	public override Version RequiredApiVersion => new Version(1, 0, 0, 0);
+	public override Version RequiredApiVersion => new Version(LabApiProperties.CompiledVersion);
 }
