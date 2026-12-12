@@ -24,7 +24,13 @@ public class ActionOnEventHandlers : CustomEventsHandler
 	{
 		foreach (string element in list)
 		{
-			string[] actionSplit = element.Split(':');
+			string[] actionSplit = element.Split([':'], 2);
+			if (actionSplit.Length < 2)
+			{
+				Logger.Error($"Invalid action \"{element}\". Expected \"action:argument\".");
+				continue;
+			}
+
 			string action = actionSplit[0];
 			string argument = actionSplit[1];
 
