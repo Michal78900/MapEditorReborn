@@ -1,0 +1,55 @@
+name: SL references
+description: >
+  Downloads only the SCP:SL Dedicated Server DLLs MER builds against
+  using DepotDownloader with anonymous Steam login, and sets SL_REFERENCES.
+
+inputs:
+  branch:
+    description: Steam branch of the dedicated server (public, public-beta, ...)
+    default: public
+  branch-password:
+    description: Password of the Steam branch, if it has one
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Download DepotDownloader
+      shell: bash
+      run: |
+        curl -sSfL -o "$RUNNER_TEMP/dd.zip" \
+          https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip
+        unzip -q -o "$RUNNER_TEMP/dd.zip" -d "$RUNNER_TEMP/depotdownloader"
+        chmod +x "$RUNNER_TEMP/depotdownloader/DepotDownloader"
+
+    - name: Download SL DLLs
+      shell: bash
+      env:
+        SL_BRANCH: ${{ inputs.branch }}
+        SL_BRANCH_PASSWORD: ${{ inputs.branch-password }}
+      run: |
+        echo "SCP:SL dedicated server branch: $SL_BRANCH"
+        BRANCH_ARGS=(-branch "$SL_BRANCH")
+        if [ -n "$SL_BRANCH_PASSWORD" ]; then
+          BRANCH_ARGS+=(-branchpassword "$SL_BRANCH_PASSWORD")
+        fi
+
+        mapfile -t DLLS < <(grep -vE '^\s*(#|$)' "$GITHUB_ACTION_PATH/dlls.txt" | tr -d '\r' | xargs -n1)
+        printf 'SCPSL_Data/Managed/%s.dll\n' "${DLLS[@]}" > "$RUNNER_TEMP/filelist.txt"
+
+        for attempt in 1 2 3; do
+          "$RUNNER_TEMP/depotdownloader/DepotDownloader" -app 996560 -os linux "${BRANCH_ARGS[@]}" \
+            -filelist "$RUNNER_TEMP/filelist.txt" -dir "$RUNNER_TEMP/sl" && break
+          echo "::warning::DepotDownloader attempt $attempt failed"
+          sleep 15
+        done
+
+        MANAGED="$RUNNER_TEMP/sl/SCPSL_Data/Managed"
+        missing=0
+        for dll in "${DLLS[@]}"; do
+          [ -f "$MANAGED/$dll.dll" ] || { echo "::error::Missing $dll.dll"; missing=1; }
+        done
+        [ "$missing" = 0 ] || exit 1
+
+        echo "SL_REFERENCES=$MANAGED" >> "$GITHUB_ENV"
+        du -sh "$MANAGED"

@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '20[0-9][0-9].*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check version matches tag
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare tag with Version in MER.cs
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          CODE=$(grep -oP 'Version Version\s*=>\s*new Version\(\K[0-9,\s]+' MER/MER.cs | tr -d ' ' | tr ',' '.')
+          echo "tag:  $TAG"
+          echo "code: $CODE"
+          if [ "$TAG" != "$CODE" ]; then
+            echo "::error file=MER/MER.cs::Version in MER.cs ($CODE) does not match tag ($TAG)"
+            exit 1
+          fi
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  release:
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: MER-*
+          merge-multiple: true
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" MER.dll \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --draft

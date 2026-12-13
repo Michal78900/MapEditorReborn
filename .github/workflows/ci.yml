@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sl_branch:
+        description: SCP:SL dedicated server Steam branch (empty = repository variable SL_BRANCH, else public)
+        default: ''
+  workflow_call:
+    inputs:
+      sl_branch:
+        type: string
+        default: ''
+    secrets:
+      SL_BRANCH_PASSWORD:
+        required: false
+
+# SCP:SL branch, first match wins:
+#   1. sl_branch input (manual run / called from release.yml)
+#   2. repository variable SL_BRANCH   (Settings → Secrets and variables → Actions → Variables)
+#   3. public
+# Optional secret SL_BRANCH_PASSWORD for branches that have a password.
+env:
+  SL_BRANCH: ${{ inputs.sl_branch || vars.SL_BRANCH || 'public' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: ./.github/actions/sl-references
+        with:
+          branch: ${{ env.SL_BRANCH }}
+          branch-password: ${{ secrets.SL_BRANCH_PASSWORD }}
+
+      - name: Build
+        run: dotnet build MER/MER.csproj -c Release -nologo
+
+      - name: Upload MER.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: MER-${{ env.SL_BRANCH }}
+          path: MER/bin/Release/net48/MER.dll
+          if-no-files-found: error

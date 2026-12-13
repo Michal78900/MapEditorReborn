@@ -1,0 +1,16 @@
+UnityEngine
+UnityEngine.CoreModule
+UnityEngine.SharedInternalsModule
+UnityEngine.AnimationModule
+UnityEngine.AssetBundleModule
+UnityEngine.PhysicsModule
+Unity.TextMeshPro
+Northwood.SCPSL
+Assembly-CSharp-firstpass
+NorthwoodLib
+DigitalDust
+Mirror
+LabApi
+CommandSystem.Core
+YamlDotNet
+Utf8Json
