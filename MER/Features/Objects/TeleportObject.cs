@@ -107,9 +107,35 @@ public class TeleportObject : MonoBehaviour
 			_instances.Add(this);
 	}
 
+	private void Start() => WarnAboutIdConflicts();
+
 	private void OnDisable() => _instances.Remove(this);
 
-	private void OnDestroy() => _instances.Remove(this);
+	/// <summary>
+	/// Gets where this teleport comes from. Teleports from the same source may share an ID on purpose
+	/// (copies of a map object in several rooms, several instances of one schematic).
+	/// </summary>
+	private string? Source => Schematic != null ? $"schematic \"{Schematic.Name}\"" : MapEditorObject != null ? $"map \"{MapEditorObject.MapName}\"" : null;
+
+	private void WarnAboutIdConflicts()
+	{
+		string? source = Source;
+		if (source == null)
+			return;
+
+		foreach (TeleportObject teleport in _instances)
+		{
+			if (teleport == this || teleport == null || teleport.Id != Id)
+				continue;
+
+			string? otherSource = teleport.Source;
+			if (otherSource == null || otherSource == source)
+				continue;
+
+			Logger.Warn($"Teleport ID \"{Id}\" is used by both {source} and {otherSource}. Teleports that target this ID may lead to either of them.");
+			return;
+		}
+	}
 
 	private bool IsOnCooldown(Player player)
 	{

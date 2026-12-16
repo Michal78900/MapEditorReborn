@@ -185,4 +185,33 @@ public static class MapUtils
 		string colorHex = value.ToString("X6");
 		return $"<color=#{colorHex}><b>{s}</b></color>";
 	}
+
+	public static string GenerateObjectId()
+	{
+		string id;
+		do
+		{
+			id = Guid.NewGuid().ToString("N").Substring(0, 8);
+		}
+		while (IsObjectIdUsed(id));
+
+		return id;
+	}
+
+	public static bool IsObjectIdUsed(string id)
+	{
+		foreach (MapSchematic map in LoadedMaps.Values)
+		{
+			if (map.ContainsId(id))
+				return true;
+		}
+
+		foreach (TeleportObject teleport in TeleportObject.Instances)
+		{
+			if (teleport != null && teleport.Id == id)
+				return true;
+		}
+
+		return false;
+	}
 }

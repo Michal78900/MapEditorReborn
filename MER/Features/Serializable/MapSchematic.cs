@@ -198,6 +198,23 @@ public class MapSchematic
 		return false;
 	}
 
+	public bool ContainsId(string id) =>
+		Primitives.ContainsKey(id) ||
+		Lights.ContainsKey(id) ||
+		Doors.ContainsKey(id) ||
+		Workstations.ContainsKey(id) ||
+		ItemSpawnpoints.ContainsKey(id) ||
+		PlayerSpawnpoints.ContainsKey(id) ||
+		Capybaras.ContainsKey(id) ||
+		Texts.ContainsKey(id) ||
+		Interactables.ContainsKey(id) ||
+		Schematics.ContainsKey(id) ||
+		Scp079Cameras.ContainsKey(id) ||
+		ShootingTargets.ContainsKey(id) ||
+		Teleports.ContainsKey(id) ||
+		Lockers.ContainsKey(id) ||
+		Waypoints.ContainsKey(id);
+
 	public bool TryRemoveElement(string id)
 	{
 		bool dirtyPrevValue = IsDirty;
