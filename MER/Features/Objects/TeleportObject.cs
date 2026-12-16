@@ -42,7 +42,10 @@ public class TeleportObject : MonoBehaviour
 	/// </summary>
 	public MapEditorObject? MapEditorObject => Schematic == null ? _mapEditorObject ??= GetComponent<MapEditorObject>() : null;
 
-	public DateTime NextTimeUse;
+	/// <summary>
+	/// When each player (by network ID) can use this teleport again.
+	/// </summary>
+	private readonly Dictionary<uint, DateTime> _nextTimeUse = [];
 
 	/// <summary>
 	/// Initializes a teleport that is a part of a schematic.
@@ -108,22 +111,35 @@ public class TeleportObject : MonoBehaviour
 
 	private void OnDestroy() => _instances.Remove(this);
 
+	private bool IsOnCooldown(Player player)
+	{
+		if (!_nextTimeUse.TryGetValue(player.NetworkId, out DateTime nextTimeUse))
+			return false;
+
+		if (nextTimeUse > DateTime.Now)
+			return true;
+
+		_nextTimeUse.Remove(player.NetworkId);
+		return false;
+	}
+
 	public void OnTriggerEnter(Collider other)
 	{
 		Player? player = Player.Get(other.gameObject);
 		if (player is null)
 			return;
 
-		if (NextTimeUse > DateTime.Now)
+		if (IsOnCooldown(player))
 			return;
 
 		TeleportObject? target = GetRandomTarget();
 		if (target == null)
 			return;
 
-		DateTime dateTime = DateTime.Now.AddSeconds(Base.Cooldown);
-		NextTimeUse = dateTime;
-		target.NextTimeUse = dateTime;
+		// The target gets the cooldown too, so the player isn't sent straight back.
+		DateTime nextTimeUse = DateTime.Now.AddSeconds(Base.Cooldown);
+		_nextTimeUse[player.NetworkId] = nextTimeUse;
+		target._nextTimeUse[player.NetworkId] = nextTimeUse;
 
 		player.Position = target.gameObject.transform.position;
 		player.LookRotation = target.gameObject.transform.eulerAngles;
