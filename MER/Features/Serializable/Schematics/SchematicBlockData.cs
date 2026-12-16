@@ -43,6 +43,7 @@ public class SchematicBlockData
 			BlockType.Light => CreateLight(),
 			BlockType.Pickup => CreatePickup(schematicObject),
 			BlockType.Workstation => CreateWorkstation(),
+			BlockType.Teleport => CreateTeleport(schematicObject),
 			BlockType.Text => CreateText(),
 			BlockType.Interactable => CreateInteractable(),
 			BlockType.Waypoint => CreateWaypoint(),
@@ -159,6 +160,42 @@ public class SchematicBlockData
 		workstation.NetworkStatus = (byte)(Properties.TryGetValue("IsInteractable", out object isInteractable) && Convert.ToBoolean(isInteractable) ? 0 : 4);
 
 		return workstation.gameObject;
+	}
+
+	private GameObject CreateTeleport(SchematicObject schematicObject)
+	{
+		PrimitiveObjectToy primitive = GameObject.Instantiate(PrefabManager.PrimitiveObject);
+		primitive.NetworkPrimitiveFlags = PrimitiveFlags.None;
+
+		BoxCollider collider = primitive.gameObject.AddComponent<BoxCollider>();
+		collider.isTrigger = true;
+		collider.size = Vector3.one;
+
+		SerializableTeleport settings = new();
+
+		if (Properties.TryGetValue("Targets", out object targets) && targets is IEnumerable<object> targetList)
+		{
+			foreach (object target in targetList)
+			{
+				string? targetId = target?.ToString();
+				if (!string.IsNullOrEmpty(targetId))
+					settings.Targets.Add(targetId!);
+			}
+		}
+
+		if (Properties.TryGetValue("Cooldown", out object cooldown))
+			settings.Cooldown = Convert.ToSingle(cooldown);
+
+		string? id = Properties.TryGetValue("Id", out object idValue) ? idValue?.ToString() : null;
+		if (string.IsNullOrEmpty(id))
+		{
+			id = ObjectId.ToString();
+			Logger.Warn($"Teleport \"{Name}\" in schematic \"{schematicObject.Name}\" has no Id. Using {id} instead.");
+		}
+
+		primitive.gameObject.AddComponent<TeleportObject>().Init(settings, id!, schematicObject);
+
+		return primitive.gameObject;
 	}
 
 	private GameObject CreateText()

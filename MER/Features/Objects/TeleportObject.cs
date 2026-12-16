@@ -1,41 +1,112 @@
-using System;
 using LabApi.Features.Wrappers;
 using MER.Features.Serializable;
+using NorthwoodLib.Pools;
 using UnityEngine;
 
 namespace MER.Features.Objects;
 
+/// <summary>
+/// A teleport trigger. Used both by map teleports (<see cref="SerializableTeleport"/> placed in a map)
+/// and by teleport blocks inside schematics. Both share one ID space.
+/// </summary>
 public class TeleportObject : MonoBehaviour
 {
-	private void Start()
-	{
-		_mapEditorObject = GetComponent<MapEditorObject>();
-		Base = (SerializableTeleport)_mapEditorObject.Base;
-	}
+	private static readonly List<TeleportObject> _instances = [];
 
-	public SerializableTeleport Base;
-	private MapEditorObject _mapEditorObject;
+	private SerializableTeleport? _base;
+	private string? _id;
+	private MapEditorObject? _mapEditorObject;
+
+	/// <summary>
+	/// Gets every active teleport.
+	/// </summary>
+	public static IReadOnlyList<TeleportObject> Instances => _instances;
+
+	/// <summary>
+	/// Gets the teleport settings.
+	/// </summary>
+	public SerializableTeleport Base => _base ??= (SerializableTeleport)MapEditorObject!.Base;
+
+	/// <summary>
+	/// Gets the teleport ID. Targets refer to teleports by this ID.
+	/// </summary>
+	public string Id => _id ??= MapEditorObject!.Id;
+
+	/// <summary>
+	/// Gets the schematic this teleport is a part of, or <see langword="null"/> for a map teleport.
+	/// </summary>
+	public SchematicObject? Schematic { get; private set; }
+
+	/// <summary>
+	/// Gets the map object of a map teleport, or <see langword="null"/> for a schematic teleport.
+	/// </summary>
+	public MapEditorObject? MapEditorObject => Schematic == null ? _mapEditorObject ??= GetComponent<MapEditorObject>() : null;
 
 	public DateTime NextTimeUse;
 
+	/// <summary>
+	/// Initializes a teleport that is a part of a schematic.
+	/// </summary>
+	public TeleportObject Init(SerializableTeleport settings, string id, SchematicObject schematic)
+	{
+		_base = settings;
+		_id = id;
+		Schematic = schematic;
+
+		return this;
+	}
+
 	public TeleportObject? GetRandomTarget()
 	{
-		
 		if (Base.Targets.Count == 0)
 			return null;
 
 		string targetId = Base.Targets.RandomItem();
 
-		foreach (TeleportObject teleportObject in FindObjectsByType<TeleportObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+		List<TeleportObject> sameSchematic = ListPool<TeleportObject>.Shared.Rent();
+		List<TeleportObject> sameRoom = ListPool<TeleportObject>.Shared.Rent();
+		List<TeleportObject> any = ListPool<TeleportObject>.Shared.Rent();
+
+		foreach (TeleportObject teleport in _instances)
 		{
-			if (teleportObject._mapEditorObject.Id != targetId)
+			if (teleport == this || teleport == null || teleport.Id != targetId)
 				continue;
 
-			return teleportObject;
+			any.Add(teleport);
+
+			if (Schematic != null)
+			{
+				if (teleport.Schematic == Schematic)
+					sameSchematic.Add(teleport);
+
+				continue;
+			}
+
+			MapEditorObject? own = MapEditorObject;
+			MapEditorObject? other = teleport.MapEditorObject;
+			if (own != null && other != null && own.MapName == other.MapName && own.Room == other.Room)
+				sameRoom.Add(teleport);
 		}
 
-		return null;
+		List<TeleportObject> candidates = sameSchematic.Count > 0 ? sameSchematic : sameRoom.Count > 0 ? sameRoom : any;
+		TeleportObject? target = candidates.Count > 0 ? candidates.RandomItem() : null;
+
+		ListPool<TeleportObject>.Shared.Return(sameSchematic);
+		ListPool<TeleportObject>.Shared.Return(sameRoom);
+		ListPool<TeleportObject>.Shared.Return(any);
+
+		return target;
 	}
+
+	private void OnEnable()
+	{
+		if (!_instances.Contains(this))
+			_instances.Add(this);
+	}
+
+	private void OnDisable() => _instances.Remove(this);
+
+	private void OnDestroy() => _instances.Remove(this);
 
 	public void OnTriggerEnter(Collider other)
 	{
