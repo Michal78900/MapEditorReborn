@@ -155,7 +155,7 @@ public class Modify : ICommand
 
 			string newId = arguments.At(1);
 
-			if (mapEditorObject.Map.SpawnedObjects.Any(x => x.Id == newId))
+			if (MapUtils.IsObjectIdUsed(newId))
 			{
 				response = $"This ID is already used by an other object!";
 				return false;
