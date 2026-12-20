@@ -1,5 +1,6 @@
 using LabApi.Features.Wrappers;
 using MER.Features.Serializable;
+using Mirror;
 using NorthwoodLib.Pools;
 using UnityEngine;
 
@@ -16,11 +17,17 @@ public class TeleportObject : MonoBehaviour
 	private SerializableTeleport? _base;
 	private string? _id;
 	private MapEditorObject? _mapEditorObject;
+	private GameObject? _indicator;
 
 	/// <summary>
 	/// Gets every active teleport.
 	/// </summary>
 	public static IReadOnlyList<TeleportObject> Instances => _instances;
+
+	/// <summary>
+	/// Gets whether indicators of schematic teleports are shown. Map teleports use <see cref="IndicatorObject"/> instead.
+	/// </summary>
+	public static bool SchematicIndicatorsShown { get; private set; }
 
 	/// <summary>
 	/// Gets the teleport settings.
@@ -111,15 +118,94 @@ public class TeleportObject : MonoBehaviour
 		return target;
 	}
 
+	/// <summary>
+	/// Shows indicators of all schematic teleports, and of schematic teleports spawned later.
+	/// </summary>
+	public static void ShowSchematicIndicators()
+	{
+		SchematicIndicatorsShown = true;
+
+		foreach (TeleportObject teleport in _instances)
+			teleport.SpawnOrUpdateIndicator();
+	}
+
+	/// <summary>
+	/// Hides indicators of all schematic teleports.
+	/// </summary>
+	public static void HideSchematicIndicators()
+	{
+		SchematicIndicatorsShown = false;
+
+		foreach (TeleportObject teleport in _instances)
+			teleport.DestroyIndicator();
+	}
+
 	private void OnEnable()
 	{
 		if (!_instances.Contains(this))
 			_instances.Add(this);
+
+		// On the first OnEnable a schematic teleport isn't initialized yet; Start covers that case.
+		if (SchematicIndicatorsShown)
+			SpawnOrUpdateIndicator();
 	}
 
-	private void Start() => WarnAboutIdConflicts();
+	private void Start()
+	{
+		WarnAboutIdConflicts();
 
-	private void OnDisable() => _instances.Remove(this);
+		if (SchematicIndicatorsShown)
+			SpawnOrUpdateIndicator();
+	}
+
+	private void Update()
+	{
+		// The schematic may move or be animated, so the indicator follows the teleport.
+		if (_indicator == null || !transform.hasChanged)
+			return;
+
+		transform.hasChanged = false;
+		SpawnOrUpdateIndicator();
+	}
+
+	private void OnDisable()
+	{
+		_instances.Remove(this);
+		DestroyIndicator();
+	}
+
+	/// <summary>
+	/// Reuses the map teleport indicator. The settings of a schematic teleport aren't saved anywhere,
+	/// so its Position, Rotation and Scale can hold the world transform that the indicator reads.
+	/// </summary>
+	private void SpawnOrUpdateIndicator()
+	{
+		if (Schematic == null)
+			return;
+
+		Base.Position = transform.position;
+		Base.Rotation = transform.eulerAngles;
+		Base.Scale = transform.lossyScale;
+
+		if (_indicator != null)
+		{
+			Base.SpawnOrUpdateIndicator(null!, _indicator);
+			return;
+		}
+
+		_indicator = Base.SpawnOrUpdateIndicator(null!);
+		foreach (NetworkIdentity identity in _indicator.GetComponentsInChildren<NetworkIdentity>())
+			NetworkServer.Spawn(identity.gameObject);
+	}
+
+	private void DestroyIndicator()
+	{
+		if (_indicator == null)
+			return;
+
+		Destroy(_indicator);
+		_indicator = null;
+	}
 
 	/// <summary>
 	/// Gets where this teleport comes from. Teleports from the same source may share an ID on purpose
