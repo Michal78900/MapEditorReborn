@@ -73,6 +73,8 @@ public class IndicatorObject : MapEditorObject
 
 		ListPool<MapEditorObject>.Shared.Return(values);
 		Dictionary.Clear();
+
+		TeleportObject.HideSchematicIndicators();
 	}
 
 	public static void RefreshIndicators()
@@ -86,6 +88,8 @@ public class IndicatorObject : MapEditorObject
 				TrySpawnOrUpdateIndicator(mapEditorObject);
 			}
 		}
+
+		TeleportObject.ShowSchematicIndicators();
 	}
 
 	public void Update() => transform.position = Dictionary[this].transform.position;

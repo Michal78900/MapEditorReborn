@@ -32,7 +32,7 @@ public static class ToolGunHandler
 		string roomId = room.GetRoomStringId();
 
 		MapSchematic map = MapUtils.UntitledMap;
-		string id = Guid.NewGuid().ToString("N").Substring(0, 8);
+		string id = MapUtils.GenerateObjectId();
 
 		SerializableObject serializableObject = (SerializableObject)Activator.CreateInstance(ToolGunItem.TypesDictionary[objectType]);
 		serializableObject.Room = roomId;

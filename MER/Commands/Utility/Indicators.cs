@@ -20,7 +20,7 @@ public class Indicators : ICommand
 			return false;
 		}
 
-		if (IndicatorObject.Dictionary.Count > 0)
+		if (IndicatorObject.Dictionary.Count > 0 || TeleportObject.SchematicIndicatorsShown)
 		{
 			IndicatorObject.ClearIndicators();
 			response = "Removed all indicators!";

@@ -19,6 +19,8 @@ public class GenericEventsHandler : CustomEventsHandler
 		ToolGunHandler.PlayerSelectedObjectDict.Clear();
 		PickupEventsHandler.ButtonPickups.Clear();
 		PickupEventsHandler.PickupUsesLeft.Clear();
+		IndicatorObject.Dictionary.Clear();
+		TeleportObject.HideSchematicIndicators();
 	}
 
 	public override void OnPlayerSpawning(PlayerSpawningEventArgs ev)
