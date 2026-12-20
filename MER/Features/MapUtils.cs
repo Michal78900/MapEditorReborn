@@ -1,6 +1,7 @@
 using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.Serializable.Schematics;
+using UnityEngine;
 using Utf8Json;
 using YamlDotNet.Core;
 
@@ -181,8 +182,25 @@ public static class MapUtils
 
 	public static string GetColoredString(string s)
 	{
-		uint value = Math.Min(((uint)s.GetHashCode()) / 255, 16777215);
-		string colorHex = value.ToString("X6");
+		// FNV-1a
+		uint h = 2166136261;
+		foreach (char c in s)
+		{
+			h ^= c;
+			h *= 16777619;
+		}
+
+		h ^= h >> 16;
+		h *= 0x85EBCA6B;
+		h ^= h >> 13;
+		h *= 0xC2B2AE35;
+		h ^= h >> 16;
+
+		float hue = (h & 0xFFFF) / 65536f;
+		float sat = 0.55f + ((h >> 16) & 0xFF) / 255f * 0.35f;
+		float val = 0.85f + ((h >> 24) & 0xFF) / 255f * 0.15f;
+
+		string colorHex = ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(hue, sat, val));
 		return $"<color=#{colorHex}><b>{s}</b></color>";
 	}
 
