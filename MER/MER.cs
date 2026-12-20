@@ -129,7 +129,7 @@ public class MER : Plugin<Config>
 
 	public override string Author => "Michal78900";
 
-	public override Version Version => new Version(2026, 12, 14, 1);
+	public override Version Version => new Version(2026, 12, 20, 1);
 
 	public override Version RequiredApiVersion => new Version(LabApiProperties.CompiledVersion);
 }
