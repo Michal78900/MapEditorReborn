@@ -48,6 +48,11 @@ public class TeleportObject : MonoBehaviour
 	private readonly Dictionary<uint, DateTime> _nextTimeUse = [];
 
 	/// <summary>
+	/// Target IDs that were not found and already logged, so the warning is not repeated on every use.
+	/// </summary>
+	private readonly HashSet<string> _missingTargets = [];
+
+	/// <summary>
 	/// Initializes a teleport that is a part of a schematic.
 	/// </summary>
 	public TeleportObject Init(SerializableTeleport settings, string id, SchematicObject schematic)
@@ -93,6 +98,11 @@ public class TeleportObject : MonoBehaviour
 
 		List<TeleportObject> candidates = sameSchematic.Count > 0 ? sameSchematic : sameRoom.Count > 0 ? sameRoom : any;
 		TeleportObject? target = candidates.Count > 0 ? candidates.RandomItem() : null;
+
+		if (target != null)
+			_missingTargets.Remove(targetId);
+		else if (_missingTargets.Add(targetId))
+			Logger.Warn($"Teleport \"{Id}\" from {Source} targets \"{targetId}\", but no teleport with that ID is loaded.");
 
 		ListPool<TeleportObject>.Shared.Return(sameSchematic);
 		ListPool<TeleportObject>.Shared.Return(sameRoom);
