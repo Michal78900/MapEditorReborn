@@ -10,6 +10,55 @@ public static class RoomExtensions
 {
 	public static Room GetRoomAtPosition(Vector3 position) => Room.TryGetRoomAtPosition(position, out Room? room) ? room : Room.List.First(x => x.Base != null && x.Name == RoomName.SzExterior);
 
+	/// <summary>
+	/// Picks the room to save an object against. Near a door, prefers the room with fewer copies,
+	/// because the index of a duplicated room changes after the map is regenerated.
+	/// </summary>
+	public static Room GetBestRoomForPlacement(Vector3 position)
+	{
+		Room room = GetRoomAtPosition(position);
+		if (room.Name == RoomName.SzExterior)
+			return room;
+
+		int bestCount = room.GetCopyCount();
+		if (bestCount <= 1)
+			return room;
+
+		Room best = room;
+		const float doorRadius = 2f;
+		float sqrRadius = doorRadius * doorRadius;
+		foreach (Door door in Door.List)
+		{
+			// Only doors close to the hit point.
+			if ((door.Position - position).sqrMagnitude > sqrRadius)
+				continue;
+
+			Room[] doorRooms = door.Rooms;
+			// The door has to lead out of the room that was hit.
+			if (doorRooms == null || !doorRooms.Contains(room))
+				continue;
+
+			foreach (Room candidate in doorRooms)
+			{
+				// Skip the hit room itself and rooms that no longer exist.
+				if (candidate == null || candidate.Base == null || candidate == room)
+					continue;
+
+				int count = candidate.GetCopyCount();
+				// Fewer copies means the saved index is less likely to point elsewhere after a reset.
+				if (count < bestCount)
+				{
+					best = candidate;
+					bestCount = count;
+				}
+			}
+		}
+
+		return best;
+	}
+
+	public static int GetCopyCount(this Room room) => Room.List.Count(x => x.Base != null && x.Zone == room.Zone && x.Shape == room.Shape && x.Name == room.Name);
+
 	public static string GetRoomStringId(this Room room) => $"{room.Zone}_{room.Shape}_{room.Name}";
 
 	public static List<Room> GetRooms(this SerializableObject serializableObject)
