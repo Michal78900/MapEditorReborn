@@ -26,7 +26,7 @@ public static class ToolGunHandler
 
 	public static void CreateObject(Vector3 position, ToolGunObjectType objectType, string schematicName = "")
 	{
-		Room room = RoomExtensions.GetRoomAtPosition(position);
+		Room room = RoomExtensions.GetBestRoomForPlacement(position);
 
 		position = room.Name == RoomName.SzExterior ? position : room.Transform.InverseTransformPoint(position);
 		string roomId = room.GetRoomStringId();
