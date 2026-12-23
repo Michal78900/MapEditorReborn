@@ -246,11 +246,14 @@ public class Modify : ICommand
 				if (foundProperty.PropertyType.IsEnum)
 				{
 					sb.AppendLine();
-					sb.Append($"{foundProperty.PropertyType.ToString().Split('.').Last()} values (use either text name or number, sum numbers for multiple flags)");
+					Type enumType = foundProperty.PropertyType;
+					string flagsHint = enumType.IsDefined(typeof(FlagsAttribute), false) ? ", sum numbers for multiple flags" : string.Empty;
+					sb.Append($"{enumType.Name} values (use either text name or number{flagsHint})");
 					sb.AppendLine();
-					foreach (object value in Enum.GetValues(foundProperty.PropertyType))
+
+					foreach (IGrouping<string, string> names in Enum.GetNames(enumType).GroupBy(name => Enum.Format(enumType, Enum.Parse(enumType, name), "d")))
 					{
-						sb.Append($"- {value} = {Enum.Format(foundProperty.PropertyType, value, "d")}");
+						sb.Append($"- {string.Join(" / ", names)} = {names.Key}");
 						sb.AppendLine();
 					}
 

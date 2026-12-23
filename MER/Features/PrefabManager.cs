@@ -79,13 +79,13 @@ public static class PrefabManager
 			{
 				switch (gameObject.name)
 				{
-					case "LCZ BreakableDoor":
+					case "LCZ PortallessBreakableDoor":
 						DoorLcz = doorVariant;
 						continue;
 					case "HCZ BreakableDoor":
 						DoorHcz = doorVariant;
 						continue;
-					case "EZ BreakableDoor":
+					case "EZ PortallessBreakableDoor":
 						DoorEz = doorVariant;
 						continue;
 					case "HCZ BulkDoor":
