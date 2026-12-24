@@ -27,6 +27,13 @@ public class SerializableDoor : SerializableObject
 			doorVariant = GameObject.Instantiate(DoorPrefab);
 			if (doorVariant.TryGetComponent(out DoorRandomInitialStateExtension doorRandomInitialStateExtension))
 				GameObject.Destroy(doorRandomInitialStateExtension);
+
+			// Checkpoint prefabs have no name set, which makes this component throw in Start.
+			if (doorVariant.TryGetComponent(out DoorNametagExtension doorNametagExtension))
+			{
+				doorNametagExtension.enabled = false;
+				GameObject.Destroy(doorNametagExtension);
+			}
 		}
 		else
 		{
@@ -63,6 +70,19 @@ public class SerializableDoor : SerializableObject
 				DoorType.Ez => PrefabManager.DoorEz,
 				DoorType.Bulkdoor => PrefabManager.DoorHeavyBulk,
 				DoorType.Gate => PrefabManager.DoorGate,
+				DoorType.LczKeycard => PrefabManager.DoorLczKeycard,
+				DoorType.EzKeycard => PrefabManager.DoorEzKeycard,
+				DoorType.GateKeycard => PrefabManager.DoorGateKeycard,
+				DoorType.Checkpoint => PrefabManager.DoorCheckpoint,
+				DoorType.CheckpointGate => PrefabManager.DoorCheckpointGate,
+				DoorType.Prison => PrefabManager.DoorPrison,
+				DoorType.SzExterior => PrefabManager.DoorSzExterior,
+				DoorType.SzExteriorDouble => PrefabManager.DoorSzExteriorDouble,
+				DoorType.SzInterior => PrefabManager.DoorSzInterior,
+				DoorType.GarageYellow => PrefabManager.DoorGarageYellow,
+				DoorType.GarageWhite => PrefabManager.DoorGarageWhite,
+				DoorType.GarageWhiteTall => PrefabManager.DoorGarageWhiteTall,
+				DoorType.Scp914 => PrefabManager.DoorScp914,
 				_ => throw new InvalidOperationException(),
 			};
 
