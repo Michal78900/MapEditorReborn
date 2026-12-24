@@ -84,6 +84,12 @@ public class Create : ICommand
 
 		if (Enum.TryParse(objectName, true, out ToolGunObjectType parsedEnum) && Enum.IsDefined(typeof(ToolGunObjectType), parsedEnum))
 		{
+			if (parsedEnum == ToolGunObjectType.Schematic)
+			{
+				response = "To spawn a schematic, use its file name instead. Usage: mp create <schematicName>";
+				return false;
+			}
+
 			ToolGunHandler.CreateObject(position, parsedEnum);
 			if (Config.AutoSelect && player is not null)
 				ToolGunHandler.SelectObject(player, MapUtils.UntitledMap.SpawnedObjects.Last());
