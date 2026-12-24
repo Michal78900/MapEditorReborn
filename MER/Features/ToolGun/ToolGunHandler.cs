@@ -91,7 +91,16 @@ public static class ToolGunHandler
 		if (!Raycast(player, out RaycastHit hit))
 			return false;
 
-		if (!hit.transform.TryGetComponentInParent(out mapEditorObject))
+		return TryGetMapObject(hit.transform, out mapEditorObject);
+	}
+
+	public static bool TryGetMapObject(Transform transform, out MapEditorObject mapEditorObject)
+	{
+		// Some blocks are kept outside of their schematic.
+		if (transform.TryGetComponentInParent(out SchematicAttachment attachment) && attachment.Block != null)
+			transform = attachment.Block;
+
+		if (!transform.TryGetComponentInParent(out mapEditorObject))
 			return false;
 
 		if (mapEditorObject is IndicatorObject indicatorObject)

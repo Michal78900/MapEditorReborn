@@ -22,7 +22,7 @@ public class SerializableLocker : SerializableObject
 
 	public override GameObject? SpawnOrUpdateObject(Room? room = null, GameObject? instance = null)
 	{
-		Locker locker = instance == null ? UnityEngine.Object.Instantiate(LockerPrefab) : instance.GetComponent<Locker>();
+		Locker locker = instance == null ? UnityEngine.Object.Instantiate(GetPrefab(LockerType)) : instance.GetComponent<Locker>();
 		Vector3 position = room.GetAbsolutePosition(Position);
 		Quaternion rotation = room.GetAbsoluteRotation(Rotation);
 		_prevIndex = Index;
@@ -30,6 +30,16 @@ public class SerializableLocker : SerializableObject
 		locker.transform.SetPositionAndRotation(position, rotation);
 		locker.transform.localScale = Scale;
 
+		SetupLocker(locker);
+
+		return locker.gameObject;
+	}
+
+	/// <summary>
+	/// Applies the settings to the locker and spawns it for players.
+	/// </summary>
+	internal void SetupLocker(Locker locker)
+	{
 		LabApiLocker labApiLocker = LabApiLocker.Get(locker);
 		if (LockerType != _prevType)
 			SetDefaultSettings(labApiLocker);
@@ -58,6 +68,9 @@ public class SerializableLocker : SerializableObject
 
 		Timing.CallDelayed(0.25f, () =>
 		{
+			if (locker == null)
+				return;
+
 			foreach (ItemPickupBase itemPickupBase in locker.GetComponentsInChildren<ItemPickupBase>())
 			{
 				if (itemPickupBase.TryGetComponent(out Rigidbody rigidbody))
@@ -67,12 +80,13 @@ public class SerializableLocker : SerializableObject
 			int i = 0;
 			foreach (LapApiLockerChamber chamber in labApiLocker.Chambers)
 			{
+				if (i > Chambers.Count - 1)
+					break;
+
 				chamber.IsOpen = Chambers[i].IsOpen;
 				i++;
 			}
 		});
-
-		return locker.gameObject;
 	}
 
 	private void SetDefaultSettings(LabApiLocker labApiLocker)
@@ -91,33 +105,28 @@ public class SerializableLocker : SerializableObject
 		}
 	}
 
-	private Locker LockerPrefab
+	internal static Locker GetPrefab(LockerType lockerType)
 	{
-		get
+		return lockerType switch
 		{
-			Locker prefab = LockerType switch
-			{
-				LockerType.PedestalScp500 => PrefabManager.PedestalScp500,
-				LockerType.LargeGun => PrefabManager.LockerLargeGun,
-				LockerType.RifleRack => PrefabManager.LockerRifleRack,
-				LockerType.Misc => PrefabManager.LockerMisc,
-				LockerType.Medkit => PrefabManager.LockerRegularMedkit,
-				LockerType.Adrenaline => PrefabManager.LockerAdrenalineMedkit,
-				LockerType.PedestalScp018 => PrefabManager.PedestalScp018,
-				LockerType.PedestalScp207 => PrefabManager.PedstalScp207,
-				LockerType.PedestalScp244 => PrefabManager.PedestalScp244,
-				LockerType.PedestalScp268 => PrefabManager.PedestalScp268,
-				LockerType.PedestalScp1853 => PrefabManager.PedstalScp1853,
-				LockerType.PedestalScp2176 => PrefabManager.PedestalScp2176,
-				LockerType.PedestalScpScp1576 => PrefabManager.PedestalScp1576,
-				LockerType.PedestalAntiScp207 => PrefabManager.PedestalAntiScp207,
-				LockerType.PedestalScp1344 => PrefabManager.PedestalScp1344,
-				LockerType.ExperimentalWeapon => PrefabManager.LockerExperimentalWeapon,
-				_ => throw new InvalidOperationException(),
-			};
-
-			return prefab;
-		}
+			LockerType.PedestalScp500 => PrefabManager.PedestalScp500,
+			LockerType.LargeGun => PrefabManager.LockerLargeGun,
+			LockerType.RifleRack => PrefabManager.LockerRifleRack,
+			LockerType.Misc => PrefabManager.LockerMisc,
+			LockerType.Medkit => PrefabManager.LockerRegularMedkit,
+			LockerType.Adrenaline => PrefabManager.LockerAdrenalineMedkit,
+			LockerType.PedestalScp018 => PrefabManager.PedestalScp018,
+			LockerType.PedestalScp207 => PrefabManager.PedstalScp207,
+			LockerType.PedestalScp244 => PrefabManager.PedestalScp244,
+			LockerType.PedestalScp268 => PrefabManager.PedestalScp268,
+			LockerType.PedestalScp1853 => PrefabManager.PedstalScp1853,
+			LockerType.PedestalScp2176 => PrefabManager.PedestalScp2176,
+			LockerType.PedestalScpScp1576 => PrefabManager.PedestalScp1576,
+			LockerType.PedestalAntiScp207 => PrefabManager.PedestalAntiScp207,
+			LockerType.PedestalScp1344 => PrefabManager.PedestalScp1344,
+			LockerType.ExperimentalWeapon => PrefabManager.LockerExperimentalWeapon,
+			_ => throw new InvalidOperationException(),
+		};
 	}
 
 	public override bool RequiresReloading => true;

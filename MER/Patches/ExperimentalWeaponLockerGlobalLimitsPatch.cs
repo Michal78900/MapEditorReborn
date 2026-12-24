@@ -13,7 +13,7 @@ public static class ExperimentalWeaponLockerGlobalLimitsPatch
 	public static bool Prefix(ExperimentalWeaponLocker __instance, LockerChamber ch)
 	{
 		// Ignore if it's naturaly spawned locker.
-		if (!__instance.transform.TryGetComponentInParent(out MapEditorObject _))
+		if (!__instance.transform.TryGetComponentInParent(out MapEditorObject _) && !__instance.TryGetComponent(out SchematicAttachment _))
 			return true;
 
 		List<int> compatibleLoot = ListPool<int>.Shared.Rent();
