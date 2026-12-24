@@ -20,6 +20,19 @@ public static class PrefabManager
 	public static DoorVariant DoorEz { get; private set; }
 	public static DoorVariant DoorHeavyBulk { get; private set; }
 	public static DoorVariant DoorGate { get; private set; }
+	public static DoorVariant DoorLczKeycard { get; private set; }
+	public static DoorVariant DoorEzKeycard { get; private set; }
+	public static DoorVariant DoorGateKeycard { get; private set; }
+	public static DoorVariant DoorCheckpoint { get; private set; }
+	public static DoorVariant DoorCheckpointGate { get; private set; }
+	public static DoorVariant DoorPrison { get; private set; }
+	public static DoorVariant DoorSzExterior { get; private set; }
+	public static DoorVariant DoorSzExteriorDouble { get; private set; }
+	public static DoorVariant DoorSzInterior { get; private set; }
+	public static DoorVariant DoorGarageYellow { get; private set; }
+	public static DoorVariant DoorGarageWhite { get; private set; }
+	public static DoorVariant DoorGarageWhiteTall { get; private set; }
+	public static DoorVariant DoorScp914 { get; private set; }
 
 	public static WorkstationController Workstation { get; private set; }
 
@@ -93,6 +106,45 @@ public static class PrefabManager
 						continue;
 					case "Spawnable Unsecured Pryable GateDoor":
 						DoorGate = doorVariant;
+						continue;
+					case "Keycard BreakableDoor":
+						DoorLczKeycard = doorVariant;
+						continue;
+					case "EZ Keycard BreakableDoor":
+						DoorEzKeycard = doorVariant;
+						continue;
+					case "Keycard Pryable GateDoor":
+						DoorGateKeycard = doorVariant;
+						continue;
+					case "Checkpoint Single":
+						DoorCheckpoint = doorVariant;
+						continue;
+					case "Checkpoint Gate":
+						DoorCheckpointGate = doorVariant;
+						continue;
+					case "Prison BreakableDoor":
+						DoorPrison = doorVariant;
+						continue;
+					case "SZ Exterior Single door":
+						DoorSzExterior = doorVariant;
+						continue;
+					case "SZ Exterior Double Door":
+						DoorSzExteriorDouble = doorVariant;
+						continue;
+					case "SZ Interior Single door":
+						DoorSzInterior = doorVariant;
+						continue;
+					case "GarageDoor_Yellow":
+						DoorGarageYellow = doorVariant;
+						continue;
+					case "GarageDoor_White Variant":
+						DoorGarageWhite = doorVariant;
+						continue;
+					case "GarageDoor_White_Tall":
+						DoorGarageWhiteTall = doorVariant;
+						continue;
+					case "914 Door":
+						DoorScp914 = doorVariant;
 						continue;
 				}
 			}
