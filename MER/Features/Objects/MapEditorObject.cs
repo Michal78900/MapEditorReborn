@@ -2,6 +2,7 @@ using LabApi.Features.Wrappers;
 using MEC;
 using MER.Features.Serializable;
 using MER.Features.ToolGun;
+using NorthwoodLib.Pools;
 using UnityEngine;
 
 namespace MER.Features.Objects;
@@ -35,7 +36,8 @@ public class MapEditorObject : MonoBehaviour
 		if (Base.RequiresReloading)
 		{
 			Base._prevIndex = Base.Index;
-			Player? player = ToolGunHandler.PlayerSelectedObjectDict.FirstOrDefault(x => x.Value.Id == Id).Key;
+			// The value is null for players who unselected their object.
+			List<Player> players = ListPool<Player>.Shared.Rent(ToolGunHandler.PlayerSelectedObjectDict.Where(x => x.Value is not null && x.Value.Id == Id).Select(x => x.Key));
 
 			if (MapUtils.LoadedMaps.TryGetValue(MapName, out MapSchematic map))
 			{
@@ -46,8 +48,11 @@ public class MapEditorObject : MonoBehaviour
 			{
 				map.SpawnObject(Id, Base);
 
-				if (player is not null)
-					ToolGunHandler.SelectObject(player, Map.SpawnedObjects.Find(x => x.Id == Id));
+				MapEditorObject respawnedObject = map.SpawnedObjects.Find(x => x.Id == Id);
+				foreach (Player player in players)
+					ToolGunHandler.SelectObject(player, respawnedObject);
+
+				ListPool<Player>.Shared.Return(players);
 			});
 
 			return;
