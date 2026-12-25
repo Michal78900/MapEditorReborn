@@ -10,3 +10,7 @@
 </a>    
 
 </div>
+
+## License
+
+MapEditorReborn is available under the [MIT License](LICENSE).
