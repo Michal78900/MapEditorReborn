@@ -151,6 +151,9 @@ public class SerializableLocker : SerializableObject
 			LockerType.PedestalAntiScp207 => PrefabManager.PedestalAntiScp207,
 			LockerType.PedestalScp1344 => PrefabManager.PedestalScp1344,
 			LockerType.ExperimentalWeapon => PrefabManager.LockerExperimentalWeapon,
+			LockerType.PedestalScp1509 => PrefabManager.PedestalScp1509,
+			LockerType.Pedestal => PrefabManager.Pedestal,
+			LockerType.PedestalRounded => PrefabManager.PedestalRounded,
 			_ => throw new InvalidOperationException(),
 		};
 	}
