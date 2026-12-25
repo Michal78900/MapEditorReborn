@@ -79,5 +79,8 @@ public class SchematicAttachment : MonoBehaviour
 	{
 		transform.SetPositionAndRotation(_position, _rotation);
 		transform.localScale = _scale;
+
+		if (TryGetComponent(out LockerItemScale itemScale))
+			itemScale.UpdateScale();
 	}
 }

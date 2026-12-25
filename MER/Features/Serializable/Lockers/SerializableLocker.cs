@@ -4,6 +4,7 @@ using MEC;
 using Mirror;
 using MER.Features.Enums;
 using MER.Features.Extensions;
+using MER.Features.Objects;
 using UnityEngine;
 
 using Room = LabApi.Features.Wrappers.Room;
@@ -79,6 +80,11 @@ public class SerializableLocker : SerializableObject
 			chamber.RequiredPermissions = Chambers[i].RequiredPermissions;
 			i++;
 		}
+
+		if (!locker.TryGetComponent(out LockerItemScale itemScale))
+			itemScale = locker.gameObject.AddComponent<LockerItemScale>().Init(locker);
+
+		itemScale.UpdateScale();
 
 		_prevType = LockerType;
 		NetworkServer.UnSpawn(locker.gameObject);
