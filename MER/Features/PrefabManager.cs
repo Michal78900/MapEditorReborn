@@ -67,6 +67,9 @@ public static class PrefabManager
 	public static Locker PedestalScp1576 { get; private set; }
 	public static Locker PedestalAntiScp207 { get; private set; }
 	public static Locker PedestalScp1344 { get; private set; }
+	public static Locker PedestalScp1509 { get; private set; }
+	public static Locker Pedestal { get; private set; }
+	public static Locker PedestalRounded { get; private set; }
 	public static Locker LockerExperimentalWeapon { get; private set; }
 
 	public static WaypointToy Waypoint { get; private set; }
@@ -259,6 +262,15 @@ public static class PrefabManager
 						continue;
 					case "Scp1344PedestalStructure Variant":
 						PedestalScp1344 = locker;
+						continue;
+					case "Scp1509PedestalStructure Variant":
+						PedestalScp1509 = locker;
+						continue;
+					case "PedestalStructure":
+						Pedestal = locker;
+						continue;
+					case "PedestalStructureRounded Variant":
+						PedestalRounded = locker;
 						continue;
 					case "Experimental Weapon Locker":
 						LockerExperimentalWeapon = locker;

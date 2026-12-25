@@ -6,8 +6,11 @@ using MER.Events.Handlers.Internal;
 using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
+using MER.Features.Serializable.Lockers;
 using UnityEngine;
+using Utf8Json;
 using LightSourceToy = AdminToys.LightSourceToy;
+using Locker = MapGeneration.Distributors.Locker;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 using TextToy = AdminToys.TextToy;
 using WaypointToy = AdminToys.WaypointToy;
@@ -44,6 +47,7 @@ public class SchematicBlockData
 			BlockType.Pickup => CreatePickup(schematicObject),
 			BlockType.Workstation => CreateWorkstation(),
 			BlockType.Teleport => CreateTeleport(schematicObject),
+			BlockType.Locker => CreateEmpty(),
 			BlockType.Text => CreateText(),
 			BlockType.Interactable => CreateInteractable(),
 			BlockType.Waypoint => CreateWaypoint(),
@@ -76,6 +80,10 @@ public class SchematicBlockData
 				adminToyBase.NetworkMovementSmoothing = 60;
 			}
 		}
+
+		// The block itself is an empty object which the locker follows.
+		if (BlockType == BlockType.Locker)
+			SpawnLocker(schematicObject, transform);
 
 		return gameObject;
 	}
@@ -196,6 +204,34 @@ public class SchematicBlockData
 		primitive.gameObject.AddComponent<TeleportObject>().Init(settings, id!, schematicObject);
 
 		return primitive.gameObject;
+	}
+
+	private void SpawnLocker(SchematicObject schematicObject, Transform blockTransform)
+	{
+		if (Properties.TryGetValue("Chance", out object chance) && UnityEngine.Random.value * 100f >= Convert.ToSingle(chance))
+			return;
+
+		// SL-CustomObjects 2026.12.20 and older saved chambers as a dictionary.
+		if (Properties.TryGetValue("Chambers", out object chambers) && chambers is not IEnumerable<object>)
+		{
+			Logger.Warn($"Locker \"{Name}\" in schematic \"{schematicObject.Name}\" uses an old format. Export the schematic again with a newer version of SL-CustomObjects.");
+			return;
+		}
+
+		SerializableLocker settings = JsonSerializer.Deserialize<SerializableLocker>(JsonSerializer.Serialize(Properties));
+		if (settings.LockerType == LockerType.None || !Enum.IsDefined(typeof(LockerType), settings.LockerType))
+		{
+			Logger.Warn($"Locker \"{Name}\" in schematic \"{schematicObject.Name}\" has an unknown type ({(int)settings.LockerType}). It will not be spawned.");
+			return;
+		}
+
+		// Without this the settings are replaced with the default ones.
+		if (chambers != null)
+			settings._prevType = settings.LockerType;
+
+		Locker locker = GameObject.Instantiate(SerializableLocker.GetPrefab(settings.LockerType));
+		locker.gameObject.AddComponent<SchematicAttachment>().Init(schematicObject, blockTransform);
+		settings.SetupLocker(locker);
 	}
 
 	private GameObject CreateText()

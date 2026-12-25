@@ -101,11 +101,8 @@ public static class ToolGunUI
 		string name = " ";
 		if (ToolGunHandler.Raycast(player, out RaycastHit hit))
 		{
-			if (hit.transform.TryGetComponentInParent(out MapEditorObject mapEditorObject))
+			if (ToolGunHandler.TryGetMapObject(hit.transform, out MapEditorObject mapEditorObject))
 			{
-				if (mapEditorObject is IndicatorObject indicatorObject)
-					mapEditorObject = IndicatorObject.Dictionary[indicatorObject];
-
 				if (mapEditorObject.gameObject.TryGetComponent(out SchematicObject schematicObject))
 				{
 					name = schematicObject.Name.ToUpper();
