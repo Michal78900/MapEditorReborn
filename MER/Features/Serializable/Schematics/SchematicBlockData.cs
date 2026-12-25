@@ -1,4 +1,5 @@
 using AdminToys;
+using Interactables.Interobjects.DoorUtils;
 using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Wrappers;
@@ -7,6 +8,7 @@ using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
 using MER.Features.Serializable.Lockers;
+using Mirror;
 using UnityEngine;
 using Utf8Json;
 using LightSourceToy = AdminToys.LightSourceToy;
@@ -51,6 +53,7 @@ public class SchematicBlockData
 			BlockType.Text => CreateText(),
 			BlockType.Interactable => CreateInteractable(),
 			BlockType.Waypoint => CreateWaypoint(),
+			BlockType.Door => CreateEmpty(),
 			_ => CreateEmpty(true)
 		};
 
@@ -81,9 +84,11 @@ public class SchematicBlockData
 			}
 		}
 
-		// The block itself is an empty object which the locker follows.
+		// The block itself is an empty object which the locker or door follows.
 		if (BlockType == BlockType.Locker)
 			SpawnLocker(schematicObject, transform);
+		else if (BlockType == BlockType.Door)
+			SpawnDoor(schematicObject, transform);
 
 		return gameObject;
 	}
@@ -232,6 +237,34 @@ public class SchematicBlockData
 		Locker locker = GameObject.Instantiate(SerializableLocker.GetPrefab(settings.LockerType));
 		locker.gameObject.AddComponent<SchematicAttachment>().Init(schematicObject, blockTransform);
 		settings.SetupLocker(locker);
+	}
+
+	private void SpawnDoor(SchematicObject schematicObject, Transform blockTransform)
+	{
+		// Utf8Json can't deserialize enums with repeated values, such as DoorType.
+		SerializableDoor settings = new()
+		{
+			DoorType = (DoorType)Convert.ToInt32(Properties["DoorType"]),
+			IsOpen = Properties.TryGetValue("IsOpen", out object isOpen) && Convert.ToBoolean(isOpen),
+			IsLocked = Properties.TryGetValue("IsLocked", out object isLocked) && Convert.ToBoolean(isLocked),
+		};
+
+		if (Properties.TryGetValue("RequiredPermissions", out object requiredPermissions))
+			settings.RequiredPermissions = (DoorPermissionFlags)Convert.ToUInt16(requiredPermissions);
+
+		if (Properties.TryGetValue("RequireAll", out object requireAll))
+			settings.RequireAll = Convert.ToBoolean(requireAll);
+
+		if (!Enum.IsDefined(typeof(DoorType), settings.DoorType))
+		{
+			Logger.Warn($"Door \"{Name}\" in schematic \"{schematicObject.Name}\" has an unknown type ({(int)settings.DoorType}). It will not be spawned.");
+			return;
+		}
+
+		DoorVariant door = settings.CreateDoor();
+		door.gameObject.AddComponent<SchematicAttachment>().Init(schematicObject, blockTransform);
+		settings.SetupDoor(door);
+		NetworkServer.Spawn(door.gameObject);
 	}
 
 	private GameObject CreateText()

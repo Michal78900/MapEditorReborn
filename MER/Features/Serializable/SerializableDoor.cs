@@ -17,29 +17,11 @@ public class SerializableDoor : SerializableObject
 
 	public override GameObject SpawnOrUpdateObject(Room? room = null, GameObject? instance = null)
 	{
-		DoorVariant doorVariant;
 		Vector3 position = room.GetAbsolutePosition(Position);
 		Quaternion rotation = room.GetAbsoluteRotation(Rotation);
 		_prevIndex = Index;
 
-		if (instance == null)
-		{
-			doorVariant = GameObject.Instantiate(DoorPrefab);
-			if (doorVariant.TryGetComponent(out DoorRandomInitialStateExtension doorRandomInitialStateExtension))
-				GameObject.Destroy(doorRandomInitialStateExtension);
-
-			// Checkpoint prefabs have no name set, which makes this component throw in Start.
-			if (doorVariant.TryGetComponent(out DoorNametagExtension doorNametagExtension))
-			{
-				doorNametagExtension.enabled = false;
-				GameObject.Destroy(doorNametagExtension);
-			}
-		}
-		else
-		{
-			doorVariant = instance.GetComponent<DoorVariant>();
-		}
-
+		DoorVariant doorVariant = instance == null ? CreateDoor() : instance.GetComponent<DoorVariant>();
 		doorVariant.transform.SetPositionAndRotation(position, rotation);
 		doorVariant.transform.localScale = Scale;
 
@@ -50,6 +32,25 @@ public class SerializableDoor : SerializableObject
 		NetworkServer.Spawn(doorVariant.gameObject);
 
 		return doorVariant.gameObject;
+	}
+
+	/// <summary>
+	/// Creates the door without its settings and without spawning it for players.
+	/// </summary>
+	internal DoorVariant CreateDoor()
+	{
+		DoorVariant doorVariant = GameObject.Instantiate(DoorPrefab);
+		if (doorVariant.TryGetComponent(out DoorRandomInitialStateExtension doorRandomInitialStateExtension))
+			GameObject.Destroy(doorRandomInitialStateExtension);
+
+		// Checkpoint prefabs have no name set, which makes this component throw in Start.
+		if (doorVariant.TryGetComponent(out DoorNametagExtension doorNametagExtension))
+		{
+			doorNametagExtension.enabled = false;
+			GameObject.Destroy(doorNametagExtension);
+		}
+
+		return doorVariant;
 	}
 
 	public void SetupDoor(DoorVariant doorVariant)
