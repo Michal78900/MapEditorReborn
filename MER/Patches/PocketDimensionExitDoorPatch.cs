@@ -14,7 +14,7 @@ public static class PocketDimensionExitDoorPatch
 {
 	public static bool Prefix(DoorVariant dv, FacilityZone requiredZone, ref bool __result)
 	{
-		if (!dv.transform.TryGetComponentInParent(out MapEditorObject _))
+		if (!dv.transform.TryGetComponentInParent(out MapEditorObject _) && !dv.transform.TryGetComponentInParent(out SchematicAttachment _))
 			return true;
 
 		__result = false;
