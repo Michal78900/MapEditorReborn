@@ -20,6 +20,13 @@ public class SerializableLocker : SerializableObject
 
 	public List<SerializableLockerChamber> Chambers { get; set; } = [];
 
+	/// <summary>
+	/// How many random chambers get items. 0 fills all of them, -1 loads the default values of this locker type.
+	/// </summary>
+	public int MinChambersToFill { get; set; } = -1;
+
+	public int MaxChambersToFill { get; set; } = -1;
+
 	public override GameObject? SpawnOrUpdateObject(Room? room = null, GameObject? instance = null)
 	{
 		Locker locker = instance == null ? UnityEngine.Object.Instantiate(GetPrefab(LockerType)) : instance.GetComponent<Locker>();
@@ -49,6 +56,17 @@ public class SerializableLocker : SerializableObject
 		{
 			labApiLocker.AddLockerLoot(loot.TargetItem, loot.RemainingUses, loot.ProbabilityPoints, loot.MinPerChamber, loot.MaxPerChamber);
 		}
+
+		// Files saved before these settings existed don't have them.
+		if (MinChambersToFill < 0)
+			MinChambersToFill = locker.MinChambersToFill;
+
+		if (MaxChambersToFill < 0)
+			MaxChambersToFill = locker.MaxChambersToFill;
+
+		// The game fills all chambers if the maximum is lower than the minimum.
+		locker.MinChambersToFill = MinChambersToFill;
+		locker.MaxChambersToFill = Math.Max(MinChambersToFill, MaxChambersToFill);
 
 		int i = 0;
 		labApiLocker.ClearAllChambers();
@@ -93,6 +111,8 @@ public class SerializableLocker : SerializableObject
 	{
 		Loot.Clear();
 		Chambers.Clear();
+		MinChambersToFill = -1;
+		MaxChambersToFill = -1;
 
 		foreach (LockerLoot loot in labApiLocker.Loot)
 		{
