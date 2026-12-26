@@ -2,6 +2,7 @@ using AdminToys;
 using Mirror;
 using MER.Events.Handlers;
 using MER.Features.Enums;
+using MER.Features.Serializable;
 using MER.Features.Serializable.Schematics;
 using UnityEngine;
 using Utf8Json;
@@ -21,6 +22,22 @@ public class SchematicObject : MonoBehaviour
 	/// Gets a schematic directory path.
 	/// </summary>
 	public string DirectoryPath { get; private set; }
+
+	/// <summary>
+	/// Gets the map object of this schematic, or <see langword="null"/> if the schematic is not a part of a map.
+	/// </summary>
+	public MapEditorObject? MapEditorObject => _mapEditorObject ??= GetComponent<MapEditorObject>();
+
+	/// <summary>
+	/// Gets the ID of this schematic in <see cref="MapSchematic.Schematics"/>, or <see langword="null"/> if the schematic is not a part of a map.
+	/// </summary>
+	/// <remarks>Copies of one map object in different rooms share the same ID.</remarks>
+	public string? Id => MapEditorObject?.Id;
+
+	/// <summary>
+	/// Gets the name of the map this schematic is a part of, or <see langword="null"/> if the schematic is not a part of a map.
+	/// </summary>
+	public string? MapName => MapEditorObject?.MapName;
 
 	/// <summary>
 	/// Gets or sets the global position of the object.
@@ -140,10 +157,10 @@ public class SchematicObject : MonoBehaviour
 		AddRigidbodies();
 		AddAnimators();
 
-		Schematic.OnSchematicSpawned(new(this, Name));
-
 		return this;
 	}
+
+	private void Start() => Schematic.OnSchematicSpawned(new(this, Name));
 
 	private void CreateRecursiveFromID(int id, List<SchematicBlockData> blocks, Transform parentGameObject)
 	{
@@ -252,6 +269,8 @@ public class SchematicObject : MonoBehaviour
 		NetworkServer.Destroy(gameObject);
 		Schematic.OnSchematicDestroyed(new(this, Name));
 	}
+
+	private MapEditorObject? _mapEditorObject;
 
 	internal Dictionary<int, Transform> ObjectFromId = [];
 
