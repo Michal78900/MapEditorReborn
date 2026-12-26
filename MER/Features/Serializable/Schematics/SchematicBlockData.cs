@@ -164,6 +164,12 @@ public class SchematicBlockData
 		if (Properties.ContainsKey("Locked"))
 			PickupEventsHandler.ButtonPickups.Add(pickup.Serial, schematicObject);
 
+		if (Properties.TryGetValue("Uses", out object uses))
+			PickupEventsHandler.PickupUsesLeft.Add(pickup.Serial, Convert.ToInt32(uses));
+
+		Properties.TryGetValue("AttachmentsCode", out object attachmentsCode);
+		SerializableItemSpawnpoint.SetupFirearm(pickup, attachmentsCode?.ToString());
+
 		return pickup.GameObject;
 	}
 
