@@ -4,10 +4,10 @@ using InventorySystem.Items.Firearms.Attachments;
 using InventorySystem.Items.Firearms.Modules;
 using InventorySystem.Items.Pickups;
 using LabApi.Features.Wrappers;
-using MEC;
 using MER.Events.Handlers.Internal;
 using MER.Features.Extensions;
 using MER.Features.Interfaces;
+using Mirror;
 using UnityEngine;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
@@ -53,22 +53,41 @@ public class SerializableItemSpawnpoint : SerializableObject, IIndicatorDefiniti
 			pickup.IsLocked = !CanBePickedUp;
 			PickupEventsHandler.PickupUsesLeft.Add(pickup.Serial, NumberOfUses);
 
+			SetupFirearm(pickup, AttachmentsCode);
 			pickup.Spawn();
-
-			if (pickup is FirearmPickup firearmPickup)
-			{
-				Timing.CallDelayed(0.01f, () =>
-				{
-					firearmPickup.Base.OnDistributed();
-					firearmPickup.AttachmentCode = uint.TryParse(AttachmentsCode, out uint attachmentsCode) ? attachmentsCode : AttachmentsUtils.GetRandomAttachmentsCode(firearmPickup.Type);
-					if (firearmPickup.Base.Template.TryGetModule(out MagazineModule magazineModule))
-						magazineModule.ServerResyncData();
-				});
-			}
 		}
 
 		return itemSpawnPoint.gameObject;
 	}
+
+	/// <summary>
+	/// Sets the attachments of a firearm pickup and fills it with ammo. Does nothing for other items.
+	/// </summary>
+	/// <param name="attachmentsCode">The attachments code. Random attachments are used if it isn't a valid number, e.g. "-1".</param>
+	internal static void SetupFirearm(Pickup pickup, string? attachmentsCode)
+	{
+		if (pickup is not FirearmPickup firearmPickup)
+			return;
+
+		// The attachments have to be set first, because the magazine size depends on them.
+		firearmPickup.AttachmentCode = uint.TryParse(attachmentsCode, out uint code)
+			? firearmPickup.Base.Template.ValidateAttachmentsCode(code)
+			: AttachmentsUtils.GetRandomAttachmentsCode(firearmPickup.Type);
+
+		firearmPickup.Base.OnDistributed();
+
+		// OnDistributed doesn't send the ammo to players who are already on the server, and they would see the firearm without a magazine.
+		ushort serial = firearmPickup.Serial;
+		if (firearmPickup.Base.Template.TryGetModule(out MagazineModule magazineModule) && MagazineModule.SyncData.TryGetValue(serial, out int syncData))
+		{
+			magazineModule.SendRpc(writer =>
+			{
+				writer.WriteUShort(serial);
+				writer.WriteInt(syncData);
+			});
+		}
+	}
+
 	public GameObject SpawnOrUpdateIndicator(Room room, GameObject? instance = null)
 	{
 		PrimitiveObjectToy cube;

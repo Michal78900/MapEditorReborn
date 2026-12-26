@@ -25,9 +25,6 @@ public class PickupEventsHandler : CustomEventsHandler
 
 	public override void OnPlayerPickingUpItem(PlayerPickingUpItemEventArgs ev)
 	{
-		if (!ev.Pickup.Transform.TryGetComponentInParent(out MapEditorObject _))
-			return;
-
 		if (!PickupUsesLeft.ContainsKey(ev.Pickup.Serial))
 			return;
 
@@ -60,9 +57,6 @@ public class PickupEventsHandler : CustomEventsHandler
 
 	public override void OnPlayerPickingUpAmmo(PlayerPickingUpAmmoEventArgs ev)
 	{
-		if (!ev.Pickup.Transform.TryGetComponentInParent(out MapEditorObject _))
-			return;
-
 		if (!PickupUsesLeft.ContainsKey(ev.Pickup.Serial))
 			return;
 
