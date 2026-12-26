@@ -1,4 +1,5 @@
 using InventorySystem.Items;
+using InventorySystem.Items.Armor;
 using InventorySystem.Items.Firearms.Attachments;
 using InventorySystem.Items.Firearms.Modules;
 using LabApi.Events.Arguments.PlayerEvents;
@@ -25,17 +26,10 @@ public class PickupEventsHandler : CustomEventsHandler
 
 	public override void OnPlayerPickingUpItem(PlayerPickingUpItemEventArgs ev)
 	{
-		if (!PickupUsesLeft.ContainsKey(ev.Pickup.Serial))
+		if (!TryUsePickup(ev.Pickup))
 			return;
-
-		if (--PickupUsesLeft[ev.Pickup.Serial] == 0)
-		{
-			PickupUsesLeft.Remove(ev.Pickup.Serial);
-			return;
-		}
 
 		ev.IsAllowed = false;
-		ev.Pickup.IsInUse = false;
 
 		Item item = ev.Player.AddItem(ev.Pickup.Type, ItemAddReason.PickedUp)!;
 		if (ev.Pickup is not FirearmPickup firearmPickup || item is not FirearmItem firearmItem)
@@ -57,17 +51,44 @@ public class PickupEventsHandler : CustomEventsHandler
 
 	public override void OnPlayerPickingUpAmmo(PlayerPickingUpAmmoEventArgs ev)
 	{
-		if (!PickupUsesLeft.ContainsKey(ev.Pickup.Serial))
+		if (!TryUsePickup(ev.Pickup))
 			return;
-
-		if (--PickupUsesLeft[ev.Pickup.Serial] == 0)
-		{
-			PickupUsesLeft.Remove(ev.Pickup.Serial);
-			return;
-		}
 
 		ev.IsAllowed = false;
-		ev.Pickup.IsInUse = false;
 		ev.Player.AddAmmo(ev.AmmoType, ev.AmmoAmount);
+	}
+
+	public override void OnPlayerPickingUpArmor(PlayerPickingUpArmorEventArgs ev)
+	{
+		if (!TryUsePickup(ev.BodyArmorPickup))
+			return;
+
+		ev.IsAllowed = false;
+
+		// The same steps as in the game: the new armor replaces the one the player is wearing.
+		if (ev.Player.Inventory.TryGetBodyArmor(out BodyArmor currentArmor))
+			ev.Player.DropItem(currentArmor);
+
+		ev.Player.AddItem(ev.BodyArmorPickup.Type, ItemAddReason.PickedUp);
+		BodyArmorUtils.SetPlayerDirty(ev.Player.ReferenceHub);
+	}
+
+	/// <summary>
+	/// Takes one use from the pickup.
+	/// </summary>
+	/// <returns><see langword="true"/> if the pickup has uses left and must stay, so the player gets a copy of it. <see langword="false"/> if the game should pick it up normally.</returns>
+	private static bool TryUsePickup(Pickup pickup)
+	{
+		if (!PickupUsesLeft.ContainsKey(pickup.Serial))
+			return false;
+
+		if (--PickupUsesLeft[pickup.Serial] == 0)
+		{
+			PickupUsesLeft.Remove(pickup.Serial);
+			return false;
+		}
+
+		pickup.IsInUse = false;
+		return true;
 	}
 }
