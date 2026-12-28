@@ -14,7 +14,7 @@ namespace MER.Features.Serializable;
 public class SerializableSpeaker : SerializableObject, IIndicatorDefinition
 {
 	/// <summary>
-	/// Gets or sets the name of a .wav file in the Audio directory.
+	/// Gets or sets the name of a file in the Audio directory. The extension is optional.
 	/// </summary>
 	public string AudioFile { get; set; } = string.Empty;
 

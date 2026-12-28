@@ -39,13 +39,24 @@ public class SpeakerStream
 	private AudioTransmitter Transmitter => SpeakerWrapper.GetTransmitter(_controllerId);
 
 	/// <summary>
-	/// Gets the full path of a file from the Audio directory. The extension is optional.
+	/// Finds a file in the Audio directory. The extension is optional.
 	/// </summary>
-	public static string GetPath(string audioFile)
+	public static bool TryGetPath(string audioFile, out string path)
 	{
 		// Path.Combine throws an exception if the name has invalid characters.
-		string path = $"{MER.AudioDir}{Path.DirectorySeparatorChar}{audioFile}";
-		return path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ? path : $"{path}.wav";
+		string fullName = $"{MER.AudioDir}{Path.DirectorySeparatorChar}{audioFile}";
+		path = fullName;
+		if (AudioReader.Extensions.Any(x => fullName.EndsWith(x, StringComparison.OrdinalIgnoreCase)) && File.Exists(path))
+			return true;
+
+		foreach (string extension in AudioReader.Extensions)
+		{
+			path = fullName + extension;
+			if (File.Exists(path))
+				return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -54,10 +65,9 @@ public class SpeakerStream
 	/// <returns>Null if the file can't be played. The reason is in the console.</returns>
 	public static SpeakerStream? Join(SpeakerToy speaker, string audioFile, bool loop)
 	{
-		string path = GetPath(audioFile);
-		if (!File.Exists(path))
+		if (!TryGetPath(audioFile, out string path))
 		{
-			Logger.Error($"Failed to play audio: File {path} does not exist!");
+			Logger.Error($"Failed to play audio: File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {MER.AudioDir}!");
 			return null;
 		}
 
@@ -116,7 +126,7 @@ public class SpeakerStream
 	private IEnumerator<float> Load()
 	{
 		// Reading a long file takes too much time for the main thread.
-		Task<float[]> task = Task.Run(() => WavReader.Read(_key.Path));
+		Task<float[]> task = Task.Run(() => AudioReader.Read(_key.Path));
 		while (!task.IsCompleted)
 			yield return Timing.WaitForOneFrame;
 

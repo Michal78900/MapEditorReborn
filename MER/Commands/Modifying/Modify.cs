@@ -108,9 +108,9 @@ public class Modify : ICommand
 		if (foundProperty.Name == nameof(SerializableSpeaker.AudioFile) && arguments.Count > 1)
 		{
 			string audioFile = string.Join(" ", arguments.Skip(1));
-			if (audioFile != "\"\"" && !File.Exists(SpeakerStream.GetPath(audioFile)))
+			if (audioFile != "\"\"" && !SpeakerStream.TryGetPath(audioFile, out _))
 			{
-				response = $"File {Path.GetFileName(SpeakerStream.GetPath(audioFile))} does not exist in {MER.AudioDir}!";
+				response = $"File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {MER.AudioDir}!";
 				return false;
 			}
 		}
