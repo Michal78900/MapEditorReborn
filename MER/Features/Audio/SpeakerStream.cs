@@ -39,12 +39,12 @@ public class SpeakerStream
 	private AudioTransmitter Transmitter => SpeakerWrapper.GetTransmitter(_controllerId);
 
 	/// <summary>
-	/// Finds a file in the Audio directory. The extension is optional.
+	/// Finds an audio file in a directory. The extension is optional.
 	/// </summary>
-	public static bool TryGetPath(string audioFile, out string path)
+	public static bool TryGetPath(string directory, string audioFile, out string path)
 	{
 		// Path.Combine throws an exception if the name has invalid characters.
-		string fullName = $"{MER.AudioDir}{Path.DirectorySeparatorChar}{audioFile}";
+		string fullName = $"{directory}{Path.DirectorySeparatorChar}{audioFile}";
 		path = fullName;
 		if (AudioReader.Extensions.Any(x => fullName.EndsWith(x, StringComparison.OrdinalIgnoreCase)) && File.Exists(path))
 			return true;
@@ -62,11 +62,11 @@ public class SpeakerStream
 	/// <summary>
 	/// Checks the beginning of a file, because the whole file is read in the background, when it's too late to answer a command.
 	/// </summary>
-	public static bool CanPlay(string audioFile, out string error)
+	public static bool CanPlay(string directory, string audioFile, out string error)
 	{
-		if (!TryGetPath(audioFile, out string path))
+		if (!TryGetPath(directory, audioFile, out string path))
 		{
-			error = $"File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {MER.AudioDir}";
+			error = $"File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {directory}";
 			return false;
 		}
 
@@ -88,11 +88,11 @@ public class SpeakerStream
 	/// Starts playing a file on a speaker, or joins other speakers which already play it.
 	/// </summary>
 	/// <returns>Null if the file can't be played. The reason is in the console.</returns>
-	public static SpeakerStream? Join(SpeakerToy speaker, string audioFile, bool loop)
+	public static SpeakerStream? Join(SpeakerToy speaker, string directory, string audioFile, bool loop)
 	{
-		if (!TryGetPath(audioFile, out string path))
+		if (!TryGetPath(directory, audioFile, out string path))
 		{
-			Logger.Error($"Failed to play audio: File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {MER.AudioDir}!");
+			Logger.Error($"Failed to play audio: File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {directory}!");
 			return null;
 		}
 
@@ -150,6 +150,8 @@ public class SpeakerStream
 
 	private IEnumerator<float> Load()
 	{
+		float startTime = Time.time;
+
 		// Reading a long file takes too much time for the main thread.
 		Task<float[]> task = Task.Run(() => AudioReader.Read(_key.Path));
 		while (!task.IsCompleted)
@@ -164,8 +166,14 @@ public class SpeakerStream
 		_samples = task.Result;
 
 		// All speakers could have been destroyed in the meantime.
-		if (_speakers.Count > 0)
-			Play();
+		if (_speakers.Count == 0)
+			yield break;
+
+		Play();
+
+		// Animations didn't wait for the file, so skip the part that should have already been played.
+		if (_speakers.Any(x => x.transform.root.GetComponentInChildren<Animator>() != null))
+			Transmitter.CurrentPosition = (int)((Time.time - startTime) * AudioTransmitter.SampleRate) % _samples.Length;
 	}
 
 	private void Play()

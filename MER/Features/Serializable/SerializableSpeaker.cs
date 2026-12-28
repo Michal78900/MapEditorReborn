@@ -59,7 +59,7 @@ public class SerializableSpeaker : SerializableObject, IIndicatorDefinition
 		if (!speaker.TryGetComponent(out SpeakerObject speakerObject))
 			speakerObject = speaker.gameObject.AddComponent<SpeakerObject>();
 
-		speakerObject.SetAudio(AudioFile, Loop);
+		speakerObject.SetAudio(MER.AudioDir, AudioFile, Loop);
 
 		if (instance == null)
 			NetworkServer.Spawn(speaker.gameObject);

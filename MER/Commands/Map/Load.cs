@@ -42,7 +42,7 @@ public class Load : ICommand
 		response = $"{mapName} map has been loaded!";
 		foreach (string audioFile in MapUtils.LoadedMaps[mapName].Speakers.Values.Select(x => x.AudioFile).Distinct())
 		{
-			if (!string.IsNullOrEmpty(audioFile) && !SpeakerStream.CanPlay(audioFile, out string error))
+			if (!string.IsNullOrEmpty(audioFile) && !SpeakerStream.CanPlay(MER.AudioDir, audioFile, out string error))
 				response += $"\n<color=yellow>{error}</color>";
 		}
 

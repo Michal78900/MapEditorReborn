@@ -14,6 +14,7 @@ using Utf8Json;
 using LightSourceToy = AdminToys.LightSourceToy;
 using Locker = MapGeneration.Distributors.Locker;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
+using SpeakerToy = AdminToys.SpeakerToy;
 using TextToy = AdminToys.TextToy;
 using WaypointToy = AdminToys.WaypointToy;
 
@@ -54,6 +55,7 @@ public class SchematicBlockData
 			BlockType.Interactable => CreateInteractable(),
 			BlockType.Waypoint => CreateWaypoint(),
 			BlockType.Door => CreateEmpty(),
+			BlockType.Speaker => CreateSpeaker(schematicObject),
 			_ => CreateEmpty(true)
 		};
 
@@ -302,5 +304,20 @@ public class SchematicBlockData
 		waypoint.NetworkPriority = byte.MaxValue;
 
 		return waypoint.gameObject;
+	}
+
+	private GameObject CreateSpeaker(SchematicObject schematicObject)
+	{
+		SpeakerToy speaker = GameObject.Instantiate(PrefabManager.Speaker);
+		speaker.NetworkVolume = Convert.ToSingle(Properties["Volume"]);
+		speaker.NetworkIsSpatial = Convert.ToBoolean(Properties["IsSpatial"]);
+		speaker.NetworkMinDistance = Convert.ToSingle(Properties["MinDistance"]);
+		speaker.NetworkMaxDistance = Convert.ToSingle(Properties["MaxDistance"]);
+
+		// The exporter puts the sound next to the .json file of the schematic.
+		if (Properties.TryGetValue("AudioFile", out object audioFile))
+			speaker.gameObject.AddComponent<SpeakerObject>().SetAudio(schematicObject.DirectoryPath, audioFile.ToString(), Convert.ToBoolean(Properties["Loop"]));
+
+		return speaker.gameObject;
 	}
 }
