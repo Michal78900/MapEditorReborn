@@ -117,6 +117,8 @@ public static class MapUtils
 
 	public static SchematicObjectDataList GetSchematicDataByName(string schematicName)
 	{
+		SchematicArchives.UnpackAll();
+
 		SchematicObjectDataList data;
 		string schematicDirPath = Path.Combine(MER.SchematicsDir, schematicName);
 		string schematicJsonPath = Path.Combine(schematicDirPath, $"{schematicName}.json");
@@ -166,7 +168,11 @@ public static class MapUtils
 		return data;
 	}
 
-	public static string[] GetAvailableSchematicNames() => Directory.GetFiles(MER.SchematicsDir, "*.json", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension).Where(x => !x.Contains('-')).ToArray();
+	public static string[] GetAvailableSchematicNames()
+	{
+		SchematicArchives.UnpackAll();
+		return Directory.GetFiles(MER.SchematicsDir, "*.json", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension).Where(x => !x.Contains('-')).ToArray();
+	}
 
 	public static string GetColoredMapName(string mapName)
 	{
