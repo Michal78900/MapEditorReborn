@@ -187,7 +187,7 @@ public class SchematicObject : MonoBehaviour
 
 		ObjectFromId.Add(block.ObjectId, gameObject.transform);
 
-		if (block.BlockType != BlockType.Light && TryGetAnimatorController(block.AnimatorName, out RuntimeAnimatorController animatorController))
+		if (TryGetAnimatorController(block.AnimatorName, out RuntimeAnimatorController animatorController))
 			_animators.Add(gameObject, animatorController);
 
 		return gameObject.transform;
@@ -200,9 +200,9 @@ public class SchematicObject : MonoBehaviour
 		if (string.IsNullOrEmpty(animatorName))
 			return false;
 
-		Object? animatorObject = AssetBundle.GetAllLoadedAssetBundles().FirstOrDefault(x => x.mainAsset.name == animatorName)?.LoadAllAssets().First(x => x is RuntimeAnimatorController);
+		AssetBundle? bundle = AssetBundle.GetAllLoadedAssetBundles().FirstOrDefault(x => x.mainAsset.name == animatorName);
 
-		if (animatorObject is null)
+		if (bundle is null)
 		{
 			string path = Path.Combine(DirectoryPath, animatorName);
 
@@ -212,10 +212,11 @@ public class SchematicObject : MonoBehaviour
 				return false;
 			}
 
-			animatorObject = AssetBundle.LoadFromFile(path).LoadAllAssets().First(x => x is RuntimeAnimatorController);
+			bundle = AssetBundle.LoadFromFile(path);
 		}
 
-		animatorController = (RuntimeAnimatorController)animatorObject;
+		// An override controller is in the same file as the controller that it is based on, so the first one may be wrong.
+		animatorController = bundle.mainAsset as RuntimeAnimatorController ?? bundle.LoadAllAssets<RuntimeAnimatorController>().First();
 		return true;
 	}
 
@@ -225,6 +226,17 @@ public class SchematicObject : MonoBehaviour
 		if (!_animators.IsEmpty())
 		{
 			isAnimated = true;
+
+			// Lights need this component before the animators are added. It sets their initial values, which animators remember and can restore later.
+			foreach (GameObject animatedObject in _animators.Keys)
+			{
+				foreach (LightSourceToy light in animatedObject.GetComponentsInChildren<LightSourceToy>())
+				{
+					if (!light.TryGetComponent(out AnimatedLight _))
+						light.gameObject.AddComponent<AnimatedLight>();
+				}
+			}
+
 			foreach (KeyValuePair<GameObject, RuntimeAnimatorController> pair in _animators)
 				pair.Key.AddComponent<Animator>().runtimeAnimatorController = pair.Value;
 		}

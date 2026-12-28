@@ -126,6 +126,9 @@ public class SchematicBlockData
 
 		primitive.NetworkPrimitiveFlags = primitiveFlags;
 
+		if (Properties.TryGetValue("Animated", out object isAnimated) && Convert.ToBoolean(isAnimated))
+			primitive.gameObject.AddComponent<AnimatedPrimitive>();
+
 		return primitive.gameObject;
 	}
 
