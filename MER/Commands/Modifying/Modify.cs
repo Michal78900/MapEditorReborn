@@ -7,6 +7,7 @@ using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
 using MER.Features;
+using MER.Features.Audio;
 using MER.Features.Extensions;
 using MER.Features.Objects;
 using MER.Features.Serializable;
@@ -100,6 +101,16 @@ public class Modify : ICommand
 			catch (Exception e)
 			{
 				response = e.Message;
+				return false;
+			}
+		}
+
+		if (foundProperty.Name == nameof(SerializableSpeaker.AudioFile) && arguments.Count > 1)
+		{
+			string audioFile = string.Join(" ", arguments.Skip(1));
+			if (audioFile != "\"\"" && !File.Exists(SpeakerStream.GetPath(audioFile)))
+			{
+				response = $"File {Path.GetFileName(SpeakerStream.GetPath(audioFile))} does not exist in {MER.AudioDir}!";
 				return false;
 			}
 		}
@@ -327,9 +338,9 @@ public class Modify : ICommand
 
 			string? newValue = StringBuilderPool.Shared.ToStringReturn(spacedStringBuilder);
 
-			// The game skips empty arguments, so two quotes clear properties that are optional in map files.
-			if (newValue == "\"\"" && foundProperty.GetCustomAttribute<YamlMemberAttribute>()?.DefaultValuesHandling == DefaultValuesHandling.OmitNull)
-				newValue = null;
+			// The game skips empty arguments, so two quotes clear the property. Properties that are optional in map files use null.
+			if (newValue == "\"\"")
+				newValue = foundProperty.GetCustomAttribute<YamlMemberAttribute>()?.DefaultValuesHandling == DefaultValuesHandling.OmitNull ? null : string.Empty;
 
 			try
 			{

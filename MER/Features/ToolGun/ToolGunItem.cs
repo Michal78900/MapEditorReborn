@@ -34,6 +34,7 @@ public class ToolGunItem
 		{ ToolGunObjectType.Teleport, typeof(SerializableTeleport) },
 		{ ToolGunObjectType.Interactable, typeof(SerializableInteractable) },
 		{ ToolGunObjectType.Waypoint, typeof(SerializableWaypoint) },
+		{ ToolGunObjectType.Speaker, typeof(SerializableSpeaker) },
 	};
 
 	private ToolGunObjectType _selectedObjectToSpawn;

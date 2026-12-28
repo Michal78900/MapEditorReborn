@@ -1,0 +1,175 @@
+using LabApi.Features.Audio;
+using LabApi.Features.Wrappers;
+using MEC;
+using PlayerRoles;
+using UnityEngine;
+using SpeakerToy = AdminToys.SpeakerToy;
+using SpeakerWrapper = LabApi.Features.Wrappers.SpeakerToy;
+
+namespace MER.Features.Audio;
+
+/// <summary>
+/// The sound of one file, sent by the server to players.
+/// Speakers with the same file share one stream, because every stream uses about 120 kb/s for each player who hears it.
+/// </summary>
+public class SpeakerStream
+{
+	private const float ListenersUpdateInterval = 0.2f;
+
+	/// <summary>
+	/// How far outside of the range players get the sound, because they move between updates of the listeners.
+	/// </summary>
+	private const float ExtraDistance = 5f;
+
+	private static readonly Dictionary<(string Path, DateTime Date, bool Loop), SpeakerStream> Streams = [];
+
+	private readonly (string Path, DateTime Date, bool Loop) _key;
+	private readonly byte _controllerId;
+	private readonly List<SpeakerToy> _speakers = [];
+	private readonly HashSet<Player> _listeners = [];
+	private float[]? _samples;
+	private float _nextListenersUpdate;
+
+	private SpeakerStream((string Path, DateTime Date, bool Loop) key, byte controllerId)
+	{
+		_key = key;
+		_controllerId = controllerId;
+	}
+
+	private AudioTransmitter Transmitter => SpeakerWrapper.GetTransmitter(_controllerId);
+
+	/// <summary>
+	/// Gets the full path of a file from the Audio directory. The extension is optional.
+	/// </summary>
+	public static string GetPath(string audioFile)
+	{
+		// Path.Combine throws an exception if the name has invalid characters.
+		string path = $"{MER.AudioDir}{Path.DirectorySeparatorChar}{audioFile}";
+		return path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ? path : $"{path}.wav";
+	}
+
+	/// <summary>
+	/// Starts playing a file on a speaker, or joins other speakers which already play it.
+	/// </summary>
+	/// <returns>Null if the file can't be played. The reason is in the console.</returns>
+	public static SpeakerStream? Join(SpeakerToy speaker, string audioFile, bool loop)
+	{
+		string path = GetPath(audioFile);
+		if (!File.Exists(path))
+		{
+			Logger.Error($"Failed to play audio: File {path} does not exist!");
+			return null;
+		}
+
+		// With the date, reloading a map also loads a file that was replaced.
+		(string, DateTime, bool) key = (path, File.GetLastWriteTimeUtc(path), loop);
+		if (!Streams.TryGetValue(key, out SpeakerStream stream))
+		{
+			if (!TryGetFreeControllerId(out byte controllerId))
+			{
+				Logger.Error($"Failed to play audio: There are too many different sounds, so {audioFile} can't be played!");
+				return null;
+			}
+
+			stream = new(key, controllerId);
+			Streams.Add(key, stream);
+			Timing.RunCoroutine(stream.Load());
+		}
+		else if (stream._samples != null && !stream.Transmitter.IsPlaying && !stream.Transmitter.IsPaused)
+		{
+			// The sound has already ended.
+			stream.Play();
+		}
+
+		stream._speakers.Add(speaker);
+		stream._nextListenersUpdate = 0f;
+		speaker.NetworkControllerId = stream._controllerId;
+		return stream;
+	}
+
+	public void Leave(SpeakerToy speaker)
+	{
+		_speakers.Remove(speaker);
+		speaker.NetworkControllerId = 0;
+
+		if (_speakers.Count > 0)
+			return;
+
+		Transmitter.Stop();
+		Transmitter.ValidPlayers = null;
+		Streams.Remove(_key);
+	}
+
+	// Other plugins usually start from the lowest IDs.
+	private static bool TryGetFreeControllerId(out byte controllerId)
+	{
+		for (controllerId = byte.MaxValue; controllerId > 0; controllerId--)
+		{
+			byte id = controllerId;
+			if (Streams.Values.All(x => x._controllerId != id) && SpeakerWrapper.List.All(x => x.ControllerId != id))
+				return true;
+		}
+
+		return false;
+	}
+
+	private IEnumerator<float> Load()
+	{
+		// Reading a long file takes too much time for the main thread.
+		Task<float[]> task = Task.Run(() => WavReader.Read(_key.Path));
+		while (!task.IsCompleted)
+			yield return Timing.WaitForOneFrame;
+
+		if (task.IsFaulted)
+		{
+			Logger.Error($"Failed to play audio: File {Path.GetFileName(_key.Path)} can't be read! {task.Exception.InnerException.Message}");
+			yield break;
+		}
+
+		_samples = task.Result;
+
+		// All speakers could have been destroyed in the meantime.
+		if (_speakers.Count > 0)
+			Play();
+	}
+
+	private void Play()
+	{
+		Transmitter.ValidPlayers = IsListener;
+		Transmitter.Play(_samples!, false, _key.Loop);
+	}
+
+	// It's called for every player 100 times per second.
+	private bool IsListener(Player player)
+	{
+		if (Time.time >= _nextListenersUpdate)
+		{
+			_nextListenersUpdate = Time.time + ListenersUpdateInterval;
+			_listeners.Clear();
+
+			foreach (Player readyPlayer in Player.ReadyList)
+			{
+				if (IsInRange(readyPlayer))
+					_listeners.Add(readyPlayer);
+			}
+		}
+
+		return _listeners.Contains(player);
+	}
+
+	private bool IsInRange(Player player)
+	{
+		// They hear from the place where their camera is, not from their own position.
+		if (!player.IsAlive || player.Role == RoleTypeId.Scp079)
+			return true;
+
+		foreach (SpeakerToy speaker in _speakers)
+		{
+			float distance = speaker.MaxDistance + ExtraDistance;
+			if ((speaker.transform.position - player.Position).sqrMagnitude <= distance * distance)
+				return true;
+		}
+
+		return false;
+	}
+}
