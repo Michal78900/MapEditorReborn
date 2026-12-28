@@ -12,6 +12,7 @@ using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.ToolGun;
 using Utils.NonAllocLINQ;
+using YamlDotNet.Serialization;
 
 namespace MER.Commands.Modifying;
 
@@ -282,9 +283,15 @@ public class Modify : ICommand
 				spacedStringBuilder.Append($" {arguments.At(1 + i)}");
 			}
 
+			string? newValue = StringBuilderPool.Shared.ToStringReturn(spacedStringBuilder);
+
+			// The game skips empty arguments, so two quotes clear properties that are optional in map files.
+			if (newValue == "\"\"" && foundProperty.GetCustomAttribute<YamlMemberAttribute>()?.DefaultValuesHandling == DefaultValuesHandling.OmitNull)
+				newValue = null;
+
 			try
 			{
-				foundProperty.SetValue(instance, TypeDescriptor.GetConverter(foundProperty.PropertyType).ConvertFromInvariantString(StringBuilderPool.Shared.ToStringReturn(spacedStringBuilder)));
+				foundProperty.SetValue(instance, newValue);
 			}
 			catch (Exception)
 			{
