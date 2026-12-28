@@ -7,8 +7,9 @@ namespace MER.Features;
 /// </summary>
 public static class SchematicArchives
 {
-	// Files that couldn't be unpacked. They are tried again only after they change, for example when uploading ends.
-	private static readonly Dictionary<string, DateTime> _skippedArchives = [];
+	// Files that couldn't be unpacked. They are tried again only after they change, for example when uploading ends,
+	// or after one of the newer directories that were in their way is deleted.
+	private static readonly Dictionary<string, (DateTime Date, List<string> NewerDirectories)> _skippedArchives = [];
 
 	/// <summary>
 	/// Unpacks every new .zip file. Files that were unpacked are deleted.
@@ -18,12 +19,16 @@ public static class SchematicArchives
 		foreach (string path in Directory.GetFiles(MER.SchematicsDir, "*.zip"))
 		{
 			DateTime date = File.GetLastWriteTimeUtc(path);
-			if (_skippedArchives.TryGetValue(path, out DateTime skippedDate) && skippedDate == date)
+			if (_skippedArchives.TryGetValue(path, out (DateTime Date, List<string> NewerDirectories) skipped) && skipped.Date == date && skipped.NewerDirectories.All(Directory.Exists))
 				continue;
+
+			List<string> newerDirectories = new();
 
 			try
 			{
-				if (Unpack(path, date))
+				Unpack(path, date, newerDirectories);
+
+				if (newerDirectories.Count == 0)
 				{
 					File.Delete(path);
 					continue;
@@ -34,17 +39,17 @@ public static class SchematicArchives
 				Logger.Error($"Failed to unpack {Path.GetFileName(path)}: {e.Message}");
 			}
 
-			_skippedArchives[path] = date;
+			_skippedArchives[path] = (date, newerDirectories);
 		}
 	}
 
-	private static bool Unpack(string archivePath, DateTime archiveDate)
+	// Schematics that are older than their existing directories aren't unpacked, and these directories are added to the list.
+	private static void Unpack(string archivePath, DateTime archiveDate, List<string> newerDirectories)
 	{
 		string archiveName = Path.GetFileName(archivePath);
 
 		// It has to be on the same disk as schematics, because directories are moved from it.
 		string temporaryPath = Path.Combine(MER.SchematicsDir, $".unpacking-{Guid.NewGuid():N}");
-		bool isUnpacked = true;
 
 		try
 		{
@@ -73,11 +78,17 @@ public static class SchematicArchives
 				if (Directory.Exists(schematicPath) && GetLastChange(schematicPath) > archiveDate)
 				{
 					Logger.Warn($"{schematicName} from {archiveName} was not unpacked, because the {schematicName} directory is newer. Delete one of them.");
-					isUnpacked = false;
+					newerDirectories.Add(schematicPath);
 					continue;
 				}
 
-				Replace(schematicPath, Path.GetDirectoryName(jsonPath), $"{temporaryPath}-old");
+				string newPath = Path.GetDirectoryName(jsonPath);
+
+				// Dates inside of archives don't have a time zone, so files from another one could look newer than the next archive.
+				foreach (string file in Directory.GetFiles(newPath))
+					File.SetLastWriteTimeUtc(file, archiveDate);
+
+				Replace(schematicPath, newPath, $"{temporaryPath}-old");
 				Logger.Info($"{schematicName} has been unpacked from {archiveName}.");
 			}
 		}
@@ -86,8 +97,6 @@ public static class SchematicArchives
 			if (Directory.Exists(temporaryPath))
 				Directory.Delete(temporaryPath, true);
 		}
-
-		return isUnpacked;
 	}
 
 	private static string[] GetSchematicJsonPaths(string path) => Directory.GetFiles(path, "*.json", SearchOption.AllDirectories)
