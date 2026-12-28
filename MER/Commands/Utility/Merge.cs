@@ -37,9 +37,7 @@ public class Merge : ICommand
 
 		for (int i = 1; i < arguments.Count; i++)
 		{
-			MapSchematic map = MapUtils.GetMapData(arguments.At(i));
-
-			if (map is null)
+			if (!MapUtils.TryGetMapData(arguments.At(i), out MapSchematic map))
 			{
 				response = $"Map named {arguments.At(i)} does not exist or is invalid!";
 

@@ -153,12 +153,14 @@ public static class MapUtils
 			throw new FileNotFoundException(error);
 		}
 
+		string json = File.ReadAllText(schematicJsonPath);
+
 		try
 		{
-			data = JsonSerializer.Deserialize<SchematicObjectDataList>(File.ReadAllText(schematicJsonPath));
+			data = JsonSerializer.Deserialize<SchematicObjectDataList>(json);
 			data.Path = schematicDirPath;
 		}
-		catch (JsonParsingException e)
+		catch (Exception e) // Files that are cut off or empty throw other exceptions than JsonParsingException.
 		{
 			string error = $"Failed to load schematic data: File {schematicName}.json has JSON errors!\n{e.ToString().Split('\n')[0]}";
 			Logger.Error(error);

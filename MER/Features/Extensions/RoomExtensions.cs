@@ -63,15 +63,30 @@ public static class RoomExtensions
 
 	public static List<Room> GetRooms(this SerializableObject serializableObject)
 	{
-		string[] split = serializableObject.Room.Split('_');
-		if (split.Length != 3)
+		if (serializableObject.Room.Split('_').Length != 3)
 			return ListPool<Room>.Shared.Rent(Room.List.Where(x => x.Base != null && x.Name == RoomName.SzExterior));
 
-		FacilityZone facilityZone = (FacilityZone)Enum.Parse(typeof(FacilityZone), split[0], true);
-		RoomShape roomShape = (RoomShape)Enum.Parse(typeof(RoomShape), split[1], true);
-		RoomName roomName = (RoomName)Enum.Parse(typeof(RoomName), split[2], true);
+		if (!TryParseRoomStringId(serializableObject.Room, out FacilityZone facilityZone, out RoomShape roomShape, out RoomName roomName))
+		{
+			// An exception would stop the rest of the map from loading.
+			Logger.Error($"Room \"{serializableObject.Room}\" does not exist! The object that uses it will not be spawned.");
+			return ListPool<Room>.Shared.Rent();
+		}
 
 		return ListPool<Room>.Shared.Rent(Room.List.Where(x => x.Base != null && x.Zone == facilityZone && x.Shape == roomShape && x.Name == roomName));
+	}
+
+	/// <summary>
+	/// Reads an ID from <see cref="GetRoomStringId"/>. The room may not be present in the current round.
+	/// </summary>
+	public static bool TryParseRoomStringId(string id, out FacilityZone zone, out RoomShape shape, out RoomName name)
+	{
+		zone = default;
+		shape = default;
+		name = default;
+
+		string[] split = id.Split('_');
+		return split.Length == 3 && Enum.TryParse(split[0], true, out zone) && Enum.TryParse(split[1], true, out shape) && Enum.TryParse(split[2], true, out name);
 	}
 
 	public static int GetRoomIndex(this Room room)
