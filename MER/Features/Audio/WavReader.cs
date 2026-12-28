@@ -11,7 +11,7 @@ public static class WavReader
 	private const ushort FloatFormat = 3;
 	private const ushort ExtensibleFormat = 0xFFFE;
 
-	public static float[] Read(Stream stream, out int sampleRate)
+	public static float[] Read(Stream stream, int maxSamples, out int sampleRate)
 	{
 		using BinaryReader reader = new(stream, Encoding.ASCII, true);
 		stream.Position = 8;
@@ -51,7 +51,8 @@ public static class WavReader
 					throw new InvalidDataException($"This kind of .wav is not supported (format {format}, {bits} bits). Save it as 16-bit PCM.");
 
 				// Some programs don't know the size when they start writing, and leave a wrong one.
-				byte[] data = reader.ReadBytes((int)Math.Min(size, stream.Length - start));
+				long length = Math.Min(Math.Min(size, stream.Length - start), (long)maxSamples * channels * bits / 8);
+				byte[] data = reader.ReadBytes((int)length);
 				return MixToMono(data, format, channels, bits);
 			}
 

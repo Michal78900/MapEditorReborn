@@ -15,7 +15,9 @@ public static class AudioReader
 	/// </summary>
 	public static readonly string[] Extensions = [".wav", ".ogg", ".mp3"];
 
-	public static float[] Read(string path)
+	/// <param name="path">The full path of the file.</param>
+	/// <param name="maxSamples">About how many samples to read. A small number is enough to check if a file can be played.</param>
+	public static float[] Read(string path, int maxSamples = int.MaxValue)
 	{
 		using FileStream stream = File.OpenRead(path);
 		byte[] header = new byte[4];
@@ -27,11 +29,11 @@ public static class AudioReader
 		float[] samples;
 
 		if (id == "RIFF")
-			samples = WavReader.Read(stream, out int sampleRate).Resample(sampleRate);
+			samples = WavReader.Read(stream, maxSamples, out int sampleRate).Resample(sampleRate);
 		else if (id == "OggS")
-			samples = ReadOgg(stream);
+			samples = ReadOgg(stream, maxSamples);
 		else if (id.StartsWith("ID3", StringComparison.Ordinal) || IsMp3Frame(header))
-			samples = ReadMp3(stream);
+			samples = ReadMp3(stream, maxSamples);
 		else
 			throw new InvalidDataException("It's not a .wav, .ogg or .mp3 file. Changing the extension of another file isn't enough, it has to be converted.");
 
@@ -42,13 +44,13 @@ public static class AudioReader
 	private static bool IsMp3Frame(byte[] header) => header[0] == 0xFF && (header[1] & 0xE0) == 0xE0 && (header[1] & 0b110) != 0;
 
 	// The libraries are used only in these two methods, so .wav files work even if the libraries can't be loaded.
-	private static float[] ReadMp3(Stream stream)
+	private static float[] ReadMp3(Stream stream, int maxSamples)
 	{
 		using MpegFile file = new(stream);
-		return ReadMono(file.ReadSamples, file.Channels).Resample(file.SampleRate);
+		return ReadMono(file.ReadSamples, file.Channels, maxSamples).Resample(file.SampleRate);
 	}
 
-	private static float[] ReadOgg(Stream stream)
+	private static float[] ReadOgg(Stream stream, int maxSamples)
 	{
 		VorbisReader file;
 		try
@@ -61,10 +63,10 @@ public static class AudioReader
 		}
 
 		using (file)
-			return ReadMono(file.ReadSamples, file.Channels).Resample(file.SampleRate);
+			return ReadMono(file.ReadSamples, file.Channels, maxSamples).Resample(file.SampleRate);
 	}
 
-	private static float[] ReadMono(Func<float[], int, int, int> readSamples, int channels)
+	private static float[] ReadMono(Func<float[], int, int, int> readSamples, int channels, int maxSamples)
 	{
 		List<float> samples = [];
 		float[] buffer = new float[4096 * channels];
@@ -72,7 +74,7 @@ public static class AudioReader
 		int channel = 0;
 		int count;
 
-		while ((count = readSamples(buffer, 0, buffer.Length)) > 0)
+		while (samples.Count < maxSamples && (count = readSamples(buffer, 0, buffer.Length)) > 0)
 		{
 			for (int i = 0; i < count; i++)
 			{

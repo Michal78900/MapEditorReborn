@@ -60,6 +60,31 @@ public class SpeakerStream
 	}
 
 	/// <summary>
+	/// Checks the beginning of a file, because the whole file is read in the background, when it's too late to answer a command.
+	/// </summary>
+	public static bool CanPlay(string audioFile, out string error)
+	{
+		if (!TryGetPath(audioFile, out string path))
+		{
+			error = $"File {audioFile} ({string.Join(", ", AudioReader.Extensions)}) does not exist in {MER.AudioDir}";
+			return false;
+		}
+
+		try
+		{
+			_ = AudioReader.Read(path, 1000);
+		}
+		catch (Exception e)
+		{
+			error = $"File {Path.GetFileName(path)} can't be played. {e.Message}";
+			return false;
+		}
+
+		error = string.Empty;
+		return true;
+	}
+
+	/// <summary>
 	/// Starts playing a file on a speaker, or joins other speakers which already play it.
 	/// </summary>
 	/// <returns>Null if the file can't be played. The reason is in the console.</returns>

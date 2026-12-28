@@ -1,6 +1,7 @@
 using CommandSystem;
 using LabApi.Features.Permissions;
 using MER.Features;
+using MER.Features.Audio;
 
 namespace MER.Commands.Map;
 
@@ -39,6 +40,12 @@ public class Load : ICommand
 		}
 
 		response = $"{mapName} map has been loaded!";
+		foreach (string audioFile in MapUtils.LoadedMaps[mapName].Speakers.Values.Select(x => x.AudioFile).Distinct())
+		{
+			if (!string.IsNullOrEmpty(audioFile) && !SpeakerStream.CanPlay(audioFile, out string error))
+				response += $"\n<color=yellow>{error}</color>";
+		}
+
 		return true;
 	}
 }
