@@ -126,21 +126,35 @@ public class Modify : ICommand
 				return false;
 			}
 
+			string id = mapEditorObject.Id;
 			MapSchematic oldMap = mapEditorObject.Map;
-			if (!MapUtils.LoadedMaps.TryGetValue(newMapName, out MapSchematic newMap)) // Map is already loaded
-				if (!MapUtils.TryGetMapData(newMapName, out newMap)) // Map isn't loaded but map file exists
-				{ // Map isn't loaded and map file doesn't exist
-
-					newMap = new MapSchematic(newMapName);
-					MapUtils.LoadedMaps.Add(newMapName, newMap);
+			if (!MapUtils.LoadedMaps.TryGetValue(newMapName, out MapSchematic newMap))
+			{
+				try
+				{
+					newMap = File.Exists(Path.Combine(MER.MapsDir, $"{newMapName}.yml")) ? MapUtils.GetMapData(newMapName) : new MapSchematic(newMapName);
 				}
+				catch (Exception e)
+				{
+					response = e.Message;
+					return false;
+				}
+			}
 
+			// Copies of the same map have objects with the same IDs.
+			if (newMap.ContainsId(id))
+			{
+				response = $"The {newMapName} map already has an object with ID of {id}! Change the ID of this object first.";
+				return false;
+			}
 
-			oldMap.TryRemoveElement(mapEditorObject.Id);
-			newMap.TryAddElement(mapEditorObject.Id, mapEditorObject.Base);
+			MapUtils.LoadedMaps[newMapName] = newMap;
+			oldMap.TryRemoveElement(id);
+			newMap.TryAddElement(id, mapEditorObject.Base);
 
 			oldMap.Reload();
 			newMap.Reload();
+			SelectAgain(player, id);
 			response = "You've successfully modified the object's map!";
 			return true;
 		}
@@ -164,12 +178,19 @@ public class Modify : ICommand
 			mapEditorObject.Map.TryAddElement(newId, mapEditorObject.Base);
 			mapEditorObject.Map.TryRemoveElement(mapEditorObject.Id);
 			mapEditorObject.Map.Reload();
+			SelectAgain(player, newId);
 			response = "You've successfully modified the object's ID!";
 			return true;
 		}
 
 		bool HandleCollection(out string response)
 		{
+			if (arguments.Count < 3)
+			{
+				response = $"You need to provide values! Usage: mp modify {foundProperty.Name} <add/remove> <values>";
+				return false;
+			}
+
 			object listInstance = foundProperty.GetValue(instance);
 			Type listType = foundProperty.PropertyType.GetInterfaces().First(x => x.IsGenericType).GetGenericArguments()[0];
 
@@ -276,6 +297,12 @@ public class Modify : ICommand
 				return false;
 			}
 
+			if (foundProperty.Name == nameof(SerializableObject.Room) && !RoomExtensions.TryParseRoomStringId(arguments.At(1), out _, out _, out _))
+			{
+				response = $"Room \"{arguments.At(1)}\" does not exist!";
+				return false;
+			}
+
 			StringBuilder spacedStringBuilder = StringBuilderPool.Shared.Rent(arguments.At(1));
 			for (int i = 1; i < arguments.Count - 1; i++)
 			{
@@ -295,5 +322,12 @@ public class Modify : ICommand
 			response = string.Empty;
 			return true;
 		}
+	}
+
+	// Reloading a map spawns its objects again, so the selected one doesn't exist anymore.
+	private static void SelectAgain(Player player, string id)
+	{
+		if (ToolGunHandler.TryGetObjectById(id, out MapEditorObject mapEditorObject))
+			ToolGunHandler.SelectObject(player, mapEditorObject);
 	}
 }

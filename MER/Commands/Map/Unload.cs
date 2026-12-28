@@ -31,8 +31,13 @@ public class Unload : ICommand
 			return true;
 		}
 
-		MapUtils.UnloadMap(arguments.At(0));
-		response = $"Unload {arguments.At(0)} map!";
+		if (!MapUtils.UnloadMap(arguments.At(0)))
+		{
+			response = $"{arguments.At(0)} map is not loaded!";
+			return false;
+		}
+
+		response = $"{arguments.At(0)} map has been unloaded!";
 		return true;
 	}
 }
