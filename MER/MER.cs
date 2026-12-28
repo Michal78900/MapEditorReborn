@@ -34,6 +34,11 @@ public class MER : Plugin<Config>
 	/// </summary>
 	public static string SchematicsDir { get; private set; }
 
+	/// <summary>
+	/// Gets the folder path in which the sounds of speakers are stored.
+	/// </summary>
+	public static string AudioDir { get; private set; }
+
 	public GenericEventsHandler GenericEventsHandler { get; } = new();
 
 	public ToolGunEventsHandler ToolGunEventsHandler { get; } = new();
@@ -49,6 +54,7 @@ public class MER : Plugin<Config>
 		PluginDir = Path.Combine(PathManager.Configs.FullName, "MER");
 		MapsDir = Path.Combine(PluginDir, "Maps");
 		SchematicsDir = Path.Combine(PluginDir, "Schematics");
+		AudioDir = Path.Combine(PluginDir, "Audio");
 
 		if (!Directory.Exists(PluginDir))
 		{
@@ -66,6 +72,12 @@ public class MER : Plugin<Config>
 		{
 			Logger.Warn("Schematics directory does not exist. Creating...");
 			Directory.CreateDirectory(SchematicsDir);
+		}
+
+		if (!Directory.Exists(AudioDir))
+		{
+			Logger.Warn("Audio directory does not exist. Creating...");
+			Directory.CreateDirectory(AudioDir);
 		}
 
 		SchematicArchives.UnpackAll();

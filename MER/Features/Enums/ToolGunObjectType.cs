@@ -17,4 +17,5 @@ public enum ToolGunObjectType
 	Teleport = 12,
 	Interactable = 13,
 	Waypoint = 14,
+	Speaker = 15,
 }

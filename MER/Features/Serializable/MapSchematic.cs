@@ -52,6 +52,8 @@ public class MapSchematic
 
 	public Dictionary<string, SerializableWaypoint> Waypoints { get; set; } = [];
 
+	public Dictionary<string, SerializableSpeaker> Speakers { get; set; } = [];
+
 	public List<MapEditorObject> SpawnedObjects = [];
 
 	public MapSchematic Merge(MapSchematic other)
@@ -71,6 +73,7 @@ public class MapSchematic
 		Teleports.AddRange(other.Teleports);
 		Lockers.AddRange(other.Lockers);
 		Waypoints.AddRange(other.Waypoints);
+		Speakers.AddRange(other.Speakers);
 
 		return this;
 	}
@@ -111,6 +114,7 @@ public class MapSchematic
 			SpawnObject(kVP.Key, kVP.Value);
 		});
 		Waypoints.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
+		Speakers.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
 	}
 
 	public void SpawnObject<T>(string id, T serializableObject) where T : SerializableObject
@@ -194,6 +198,9 @@ public class MapSchematic
 		if (Waypoints.TryAdd(id, serializableObject))
 			return true;
 
+		if (Speakers.TryAdd(id, serializableObject))
+			return true;
+
 		IsDirty = dirtyPrevValue;
 		return false;
 	}
@@ -213,7 +220,8 @@ public class MapSchematic
 		ShootingTargets.ContainsKey(id) ||
 		Teleports.ContainsKey(id) ||
 		Lockers.ContainsKey(id) ||
-		Waypoints.ContainsKey(id);
+		Waypoints.ContainsKey(id) ||
+		Speakers.ContainsKey(id);
 
 	public bool TryRemoveElement(string id)
 	{
@@ -263,6 +271,9 @@ public class MapSchematic
 			return true;
 
 		if (Waypoints.Remove(id))
+			return true;
+
+		if (Speakers.Remove(id))
 			return true;
 
 		IsDirty = dirtyPrevValue;

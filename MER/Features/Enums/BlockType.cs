@@ -53,4 +53,9 @@ public enum BlockType
 	/// Represents a door.
 	/// </summary>
 	Door = 11,
+
+	/// <summary>
+	/// Represents a speaker.
+	/// </summary>
+	Speaker = 12,
 }

@@ -32,6 +32,17 @@
   <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="2.3.6" />
     <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="runtime" ReferenceOutputAssembly="false" />
+    <PackageReference Include="NLayer" Version="3.1.1" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="NVorbis" Version="0.10.5" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- LabAPI loads libraries which are embedded in a plugin, so users don't have to install them. -->
+  <ItemGroup>
+    <Reference Include="$(PkgNLayer)/lib/netstandard2.0/NLayer.dll" Private="false" />
+    <Reference Include="$(PkgNVorbis)/lib/netstandard2.0/NVorbis.dll" Private="false" />
+    <EmbeddedResource Include="$(PkgNLayer)/lib/netstandard2.0/NLayer.dll" LogicalName="NLayer.dll" Visible="false" />
+    <EmbeddedResource Include="$(PkgNVorbis)/lib/netstandard2.0/NVorbis.dll" LogicalName="NVorbis.dll" Visible="false" />
+    <EmbeddedResource Include="ThirdPartyLicenses.txt" LogicalName="ThirdPartyLicenses.txt" />
   </ItemGroup>
 
 </Project>

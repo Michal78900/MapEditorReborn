@@ -73,6 +73,7 @@ public static class PrefabManager
 	public static Locker LockerExperimentalWeapon { get; private set; }
 
 	public static WaypointToy Waypoint { get; private set; }
+	public static SpeakerToy Speaker { get; private set; }
 	public static SpawnableCullingParent CullingParent { get; private set; }
 
 	public static void RegisterPrefabs()
@@ -281,6 +282,12 @@ public static class PrefabManager
 			if (gameObject.TryGetComponent(out WaypointToy waypointToy))
 			{
 				Waypoint = waypointToy;
+				continue;
+			}
+
+			if (gameObject.TryGetComponent(out SpeakerToy speakerToy))
+			{
+				Speaker = speakerToy;
 				continue;
 			}
 			
