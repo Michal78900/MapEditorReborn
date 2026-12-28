@@ -25,6 +25,12 @@ public abstract class SerializableObject
 
 	public virtual int Index { get; set; } = -1;
 
+	/// <summary>
+	/// Gets or sets any text for other plugins. MER doesn't use it.
+	/// </summary>
+	[YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitNull)]
+	public string? CustomData { get; set; }
+
 	public virtual GameObject? SpawnOrUpdateObject(Room? room = null, GameObject? instance = null) => throw new NotSupportedException();
 
 	[YamlIgnore]

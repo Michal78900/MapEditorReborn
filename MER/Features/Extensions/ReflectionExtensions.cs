@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using System.Text;
+using MER.Features.Serializable;
 using NorthwoodLib.Pools;
 using UnityEngine;
 using YamlDotNet.Serialization;
@@ -46,9 +47,10 @@ public static class ReflectionExtensions
 				string colorString = property.GetValue(instance).ToString();
 				yield return $"{property.Name}: <color={colorString.GetColorFromString().ToHex()}><b>{colorString}</b></color>";
 			}
-			else if (property.Name == "Text")
+			else if (property.Name is "Text" or nameof(SerializableObject.CustomData))
 			{
-				StringBuilder sb = StringBuilderPool.Shared.Rent(property.GetValue(instance).ToString());
+				StringBuilder sb = StringBuilderPool.Shared.Rent(property.GetValue(instance)?.ToString() ?? string.Empty);
+				sb.Replace("\r", string.Empty).Replace('\n', ' ');
 				if (sb.Length > 32)
 				{
 					sb.Remove(32, sb.Length - 32);
