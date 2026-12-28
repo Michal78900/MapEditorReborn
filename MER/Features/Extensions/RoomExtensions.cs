@@ -90,6 +90,17 @@ public static class RoomExtensions
 		return room.Transform.TransformPoint(position);
 	}
 
+	/// <summary>
+	/// Converts a position in the world to the one that is saved in maps. It's the opposite of <see cref="GetAbsolutePosition"/>.
+	/// </summary>
+	public static Vector3 GetRelativePosition(this Room? room, Vector3 position)
+	{
+		if (room is null || room.Name == RoomName.SzExterior)
+			return position;
+
+		return room.Transform.InverseTransformPoint(position);
+	}
+
 	public static Quaternion GetAbsoluteRotation(this Room? room, Vector3 eulerAngles)
 	{
 		if (room is null || room.Name == RoomName.SzExterior)

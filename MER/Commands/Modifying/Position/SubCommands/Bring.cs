@@ -1,6 +1,7 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
+using MER.Features.Extensions;
 using MER.Features.Objects;
 using MER.Features.ToolGun;
 
@@ -42,7 +43,7 @@ public class Bring : ICommand
 			return false;
 		}
 
-		mapEditorObject.Base.Position = mapEditorObject.Room.Transform.InverseTransformPoint(player.Position);
+		mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(player.Position);
 		mapEditorObject.UpdateObjectAndCopies();
 
 		response = mapEditorObject.Base.Position.ToString("F3");
