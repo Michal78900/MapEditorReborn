@@ -10,6 +10,7 @@ using MER.Features;
 using MER.Features.Extensions;
 using MER.Features.Objects;
 using MER.Features.Serializable;
+using MER.Features.Serializable.Schematics;
 using MER.Features.ToolGun;
 using Utils.NonAllocLINQ;
 using YamlDotNet.Serialization;
@@ -87,6 +88,20 @@ public class Modify : ICommand
 		{
 			response = $"There isn't any object property that contains \"{arguments.At(0)}\" in it's name!";
 			return false;
+		}
+
+		// The current schematic would disappear if the new one couldn't be loaded.
+		if (foundProperty.Name == nameof(SerializableSchematic.SchematicName) && arguments.Count > 1)
+		{
+			try
+			{
+				_ = MapUtils.GetSchematicDataByName(string.Join(" ", arguments.Skip(1)));
+			}
+			catch (Exception e)
+			{
+				response = e.Message;
+				return false;
+			}
 		}
 
 		bool result;

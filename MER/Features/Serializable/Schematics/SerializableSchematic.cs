@@ -23,6 +23,7 @@ public class SerializableSchematic : SerializableObject
 		Vector3 position = room.GetAbsolutePosition(Position);
 		Quaternion rotation = room.GetAbsoluteRotation(Rotation);
 		_prevIndex = Index;
+		_prevSchematicName = SchematicName;
 
 		schematic.name = $"CustomSchematic-{SchematicName}";
 		schematic.transform.SetPositionAndRotation(position, rotation);
@@ -54,4 +55,8 @@ public class SerializableSchematic : SerializableObject
 
 		return schematic.gameObject;
 	}
+
+	public override bool RequiresReloading => SchematicName != _prevSchematicName || base.RequiresReloading;
+
+	internal string _prevSchematicName;
 }
