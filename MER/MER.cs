@@ -68,6 +68,8 @@ public class MER : Plugin<Config>
 			Directory.CreateDirectory(SchematicsDir);
 		}
 
+		SchematicArchives.UnpackAll();
+
 		CustomHandlersManager.RegisterEventsHandler(GenericEventsHandler);
 		CustomHandlersManager.RegisterEventsHandler(ToolGunEventsHandler);
 		CustomHandlersManager.RegisterEventsHandler(AcionOnEventHandlers);
