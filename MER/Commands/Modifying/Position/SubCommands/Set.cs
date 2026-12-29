@@ -46,8 +46,9 @@ public class Set : ICommand
 
 		if (arguments.Count >= 3 && TryGetVector(arguments.At(0), arguments.At(1), arguments.At(2), out Vector3 newPosition))
 		{
+			Vector3 oldPosition = mapEditorObject.Base.Position;
 			mapEditorObject.Base.Position = newPosition;
-			mapEditorObject.UpdateObjectAndCopies();
+			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
 
 			response = mapEditorObject.Base.Position.ToString("F3");
 			return true;

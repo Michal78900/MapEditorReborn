@@ -1,5 +1,6 @@
 using LabApi.Features.Wrappers;
 using MEC;
+using MER.Events.Handlers;
 using MER.Features.Serializable;
 using MER.Features.ToolGun;
 using NorthwoodLib.Pools;
@@ -27,6 +28,15 @@ public class MapEditorObject : MonoBehaviour
 		Room = room;
 
 		return this;
+	}
+
+	// The whole map is already spawned and loaded here.
+	protected virtual void Start() => MapObject.OnSpawned(new(this));
+
+	internal void UpdateObjectAndCopies(Player player, string propertyName, object? oldValue, object? newValue)
+	{
+		UpdateObjectAndCopies();
+		MapObject.OnEdited(new(this, player, propertyName, oldValue, newValue));
 	}
 
 	public virtual void UpdateObjectAndCopies()

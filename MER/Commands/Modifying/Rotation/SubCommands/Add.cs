@@ -46,8 +46,9 @@ public class Add : ICommand
 
 		if (arguments.Count >= 3 && TryGetVector(arguments.At(0), arguments.At(1), arguments.At(2), out Vector3 newRotation))
 		{
+			Vector3 oldRotation = mapEditorObject.Base.Rotation;
 			mapEditorObject.Base.Rotation += newRotation;
-			mapEditorObject.UpdateObjectAndCopies();
+			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Rotation), oldRotation, mapEditorObject.Base.Rotation);
 
 			response = mapEditorObject.Base.Rotation.ToString("F3");
 			return true;
