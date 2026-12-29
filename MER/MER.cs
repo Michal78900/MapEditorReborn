@@ -47,6 +47,8 @@ public class MER : Plugin<Config>
 
 	public PickupEventsHandler PickupEventsHandler { get; } = new();
 
+	public InteractableEventsHandler InteractableEventsHandler { get; } = new();
+
 	public override void Enable()
 	{
 		Singleton = this;
@@ -86,6 +88,7 @@ public class MER : Plugin<Config>
 		CustomHandlersManager.RegisterEventsHandler(ToolGunEventsHandler);
 		CustomHandlersManager.RegisterEventsHandler(AcionOnEventHandlers);
 		CustomHandlersManager.RegisterEventsHandler(PickupEventsHandler);
+		CustomHandlersManager.RegisterEventsHandler(InteractableEventsHandler);
 
 		_harmony = new Harmony($"michal78900.mapEditorReborn-{DateTime.Now.Ticks}");
 		_harmony.PatchAll();
@@ -132,6 +135,7 @@ public class MER : Plugin<Config>
 		CustomHandlersManager.UnregisterEventsHandler(ToolGunEventsHandler);
 		CustomHandlersManager.UnregisterEventsHandler(AcionOnEventHandlers);
 		CustomHandlersManager.UnregisterEventsHandler(PickupEventsHandler);
+		CustomHandlersManager.UnregisterEventsHandler(InteractableEventsHandler);
 
 		_harmony.UnpatchAll(_harmony.Id);
 		_mapFileSystemWatcher?.Dispose();

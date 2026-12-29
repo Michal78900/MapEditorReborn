@@ -6,6 +6,7 @@ using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
+using MER.Events.Handlers;
 using MER.Features;
 using MER.Features.Audio;
 using MER.Features.Extensions;
@@ -112,6 +113,12 @@ public class Modify : ICommand
 				return false;
 		}
 
+		object? oldValue = foundProperty.GetValue(instance);
+
+		// Lists are modified in place.
+		if (oldValue is ICollection)
+			oldValue = Activator.CreateInstance(foundProperty.PropertyType, oldValue);
+
 		bool result;
 		if (typeof(ICollection).IsAssignableFrom(foundProperty.PropertyType))
 			result = HandleCollection(out response);
@@ -122,7 +129,7 @@ public class Modify : ICommand
 		if (!result)
 			return false;
 
-		mapEditorObject.UpdateObjectAndCopies();
+		mapEditorObject.UpdateObjectAndCopies(player, foundProperty.Name, oldValue, foundProperty.GetValue(instance));
 		response = "You've successfully modified the object!";
 		return true;
 
@@ -178,7 +185,7 @@ public class Modify : ICommand
 
 			oldMap.Reload();
 			newMap.Reload();
-			SelectAgain(player, id);
+			OnReloaded(player, id, nameof(MapEditorObject.MapName), mapEditorObject.MapName, newMapName);
 			response = "You've successfully modified the object's map!";
 			return true;
 		}
@@ -202,7 +209,7 @@ public class Modify : ICommand
 			mapEditorObject.Map.TryAddElement(newId, mapEditorObject.Base);
 			mapEditorObject.Map.TryRemoveElement(mapEditorObject.Id);
 			mapEditorObject.Map.Reload();
-			SelectAgain(player, newId);
+			OnReloaded(player, newId, nameof(MapEditorObject.Id), mapEditorObject.Id, newId);
 			response = "You've successfully modified the object's ID!";
 			return true;
 		}
@@ -355,9 +362,12 @@ public class Modify : ICommand
 	}
 
 	// Reloading a map spawns its objects again, so the selected one doesn't exist anymore.
-	private static void SelectAgain(Player player, string id)
+	private static void OnReloaded(Player player, string id, string propertyName, string oldValue, string newValue)
 	{
-		if (ToolGunHandler.TryGetObjectById(id, out MapEditorObject mapEditorObject))
-			ToolGunHandler.SelectObject(player, mapEditorObject);
+		if (!ToolGunHandler.TryGetObjectById(id, out MapEditorObject mapEditorObject))
+			return;
+
+		ToolGunHandler.SelectObject(player, mapEditorObject);
+		MapObject.OnEdited(new(mapEditorObject, player, propertyName, oldValue, newValue));
 	}
 }

@@ -43,8 +43,9 @@ public class Set : ICommand
 
 		if (arguments.Count >= 3 && TryGetVector(arguments.At(0), arguments.At(1), arguments.At(2), out Vector3 newScale))
 		{
+			Vector3 oldScale = mapEditorObject.Base.Scale;
 			mapEditorObject.Base.Scale = newScale;
-			mapEditorObject.UpdateObjectAndCopies();
+			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Scale), oldScale, mapEditorObject.Base.Scale);
 
 			response = mapEditorObject.Base.Scale.ToString("F3");
 			return true;

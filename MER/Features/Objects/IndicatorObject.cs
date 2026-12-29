@@ -92,5 +92,10 @@ public class IndicatorObject : MapEditorObject
 		TeleportObject.ShowSchematicIndicators();
 	}
 
+	// Indicators are not a part of a map.
+	protected override void Start()
+	{
+	}
+
 	public void Update() => transform.position = Dictionary[this].transform.position;
 }

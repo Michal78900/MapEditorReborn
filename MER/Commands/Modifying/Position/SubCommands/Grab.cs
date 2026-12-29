@@ -48,8 +48,9 @@ public class Grab : ICommand
 			Timing.KillCoroutines(GrabbingPlayers[player]);
 			GrabbingPlayers.Remove(player);
 
+			Vector3 oldPosition = mapEditorObject.Base.Position;
 			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies();
+			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
 
 			response = "Ungrabbed";
 			return true;
@@ -91,8 +92,9 @@ public class Grab : ICommand
 		GrabbingPlayers.Remove(player);
 		if (mapEditorObject != null)
 		{
+			Vector3 oldPosition = mapEditorObject.Base.Position;
 			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies();
+			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
 		}
 	}
 
