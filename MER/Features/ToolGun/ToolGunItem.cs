@@ -9,7 +9,6 @@ using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.Serializable.Lockers;
 using MER.Features.Serializable.Schematics;
-using UserSettings.ServerSpecific;
 
 namespace MER.Features.ToolGun;
 
@@ -58,6 +57,11 @@ public class ToolGunItem
 		}
 	}
 
+	/// <summary>
+	/// Gets or sets the name of the schematic to create, or <see langword="null"/> if none was chosen.
+	/// </summary>
+	public string? SchematicName { get; set; }
+
 	public static bool TryAdd(Player player)
 	{
 		Item? item = player.AddItem(ItemType.GunCOM18);
@@ -82,16 +86,19 @@ public class ToolGunItem
 
 		ItemDictionary.Add(toolgun.ItemSerial, new ToolGunItem(toolgun));
 
-		ServerSpecificSettingsSync.SendOnJoinFilter = (_) => false; // Prevent all users from receiving the tools after joining the server.
-		ServerSpecificSettingsSync.DefinedSettings =
-		[
-			new SSGroupHeader("MapEditorReborn"),
-			new SSDropdownSetting(0, "Schematic Name", MapUtils.GetAvailableSchematicNames(), isServerOnly: true)
-		];
-
-		ServerSpecificSettingsSync.SendToPlayersConditionally(x => x.inventory.UserInventory.Items.Values.Any(x => x.IsToolGun(out ToolGunItem _)));
-
 		return true;
+	}
+
+	public static bool TryGet(Player player, out ToolGunItem toolGun)
+	{
+		foreach (Item item in player.Items)
+		{
+			if (item.IsToolGun(out toolGun))
+				return true;
+		}
+
+		toolGun = null!;
+		return false;
 	}
 
 	public static bool Remove(Player player)
@@ -117,10 +124,11 @@ public class ToolGunItem
 	{
 		if (CreateMode)
 		{
-			ServerSpecificSettingsSync.TryGetSettingOfUser(player.ReferenceHub, 0, out SSDropdownSetting dropdownSetting);
-			dropdownSetting.TryGetSyncSelectionText(out string schematicName);
+			if (SelectedObjectToSpawn != ToolGunObjectType.Schematic)
+				ToolGunHandler.CreateObject(player, SelectedObjectToSpawn);
+			else if (SchematicName is not null)
+				ToolGunHandler.CreateObject(player, SelectedObjectToSpawn, SchematicName);
 
-			ToolGunHandler.CreateObject(player, SelectedObjectToSpawn, schematicName);
 			return;
 		}
 

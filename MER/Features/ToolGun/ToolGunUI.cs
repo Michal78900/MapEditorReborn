@@ -6,7 +6,6 @@ using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
 using UnityEngine;
-using UserSettings.ServerSpecific;
 using YamlDotNet.Serialization;
 
 namespace MER.Features.ToolGun;
@@ -85,10 +84,7 @@ public static class ToolGunUI
 			string output;
 			if (toolGun.SelectedObjectToSpawn == ToolGunObjectType.Schematic)
 			{
-				if (ServerSpecificSettingsSync.TryGetSettingOfUser(player.ReferenceHub, 0, out SSDropdownSetting dropdownSetting) && dropdownSetting.TryGetSyncSelectionText(out string schematicName))
-					output = schematicName.ToUpper();
-				else
-					output = "Please select schematic in options";
+				output = toolGun.SchematicName?.ToUpper() ?? "Choose a schematic with: mp schematic (name)";
 			}
 			else
 			{
