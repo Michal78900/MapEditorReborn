@@ -209,6 +209,7 @@ public class Modify : ICommand
 			mapEditorObject.Map.TryAddElement(newId, mapEditorObject.Base);
 			mapEditorObject.Map.TryRemoveElement(mapEditorObject.Id);
 			mapEditorObject.Map.Reload();
+			ToolGunHandler.ReplaceRecentObjectId(mapEditorObject.Id, newId);
 			OnReloaded(player, newId, nameof(MapEditorObject.Id), mapEditorObject.Id, newId);
 			response = "You've successfully modified the object's ID!";
 			return true;

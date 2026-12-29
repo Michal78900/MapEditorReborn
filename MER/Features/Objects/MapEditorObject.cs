@@ -2,6 +2,7 @@ using LabApi.Features.Wrappers;
 using MEC;
 using MER.Events.Handlers;
 using MER.Features.Serializable;
+using MER.Features.Serializable.Schematics;
 using MER.Features.ToolGun;
 using NorthwoodLib.Pools;
 using UnityEngine;
@@ -17,6 +18,11 @@ public class MapEditorObject : MonoBehaviour
 	public string Id { get; protected set; }
 
 	public Room Room { get; protected set; }
+
+	/// <summary>
+	/// Gets the name of the schematic, or the type of any other object.
+	/// </summary>
+	internal string DisplayName => Base is SerializableSchematic schematic ? schematic.SchematicName : Base.GetType().Name.Replace("Serializable", string.Empty);
 
 	public MapSchematic Map => MapUtils.LoadedMaps[MapName];
 

@@ -3,7 +3,6 @@ using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
-using MER.Configs;
 using MER.Features;
 using MER.Features.Enums;
 using MER.Features.ToolGun;
@@ -90,10 +89,7 @@ public class Create : ICommand
 				return false;
 			}
 
-			ToolGunHandler.CreateObject(position, parsedEnum);
-			if (Config.AutoSelect && player is not null)
-				ToolGunHandler.SelectObject(player, MapUtils.UntitledMap.SpawnedObjects.Last());
-
+			ToolGunHandler.CreateObject(player, position, parsedEnum);
 			response = $"{objectName} has been successfully spawned!";
 			return true;
 		}
@@ -108,13 +104,8 @@ public class Create : ICommand
 			return false;
 		}
 
-		ToolGunHandler.CreateObject(position, ToolGunObjectType.Schematic, objectName);
-		if (Config.AutoSelect && player is not null)
-			ToolGunHandler.SelectObject(player, MapUtils.UntitledMap.SpawnedObjects.LastOrDefault());
-
+		ToolGunHandler.CreateObject(player, position, ToolGunObjectType.Schematic, objectName);
 		response = $"{objectName} has been successfully spawned!";
 		return true;
 	}
-
-	private static Config Config => MER.Singleton.Config!;
 }
