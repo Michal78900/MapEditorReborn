@@ -45,7 +45,11 @@ public class ToolGunEventsHandler : CustomEventsHandler
 		}
 	}
 
-	public override void OnPlayerLeft(PlayerLeftEventArgs ev) => ToolGunHandler.PlayerSelectedObjectDict.Remove(ev.Player);
+	public override void OnPlayerLeft(PlayerLeftEventArgs ev)
+	{
+		ToolGunHandler.PlayerSelectedObjectDict.Remove(ev.Player);
+		ToolGunHandler.RecentObjectIds.Remove(ev.Player);
+	}
 
 	public override void OnPlayerDryFiringWeapon(PlayerDryFiringWeaponEventArgs ev)
 	{

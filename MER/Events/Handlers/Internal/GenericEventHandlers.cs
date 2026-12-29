@@ -17,6 +17,7 @@ public class GenericEventsHandler : CustomEventsHandler
 		MapUtils.LoadedMaps.Clear();
 		ToolGunItem.ItemDictionary.Clear();
 		ToolGunHandler.PlayerSelectedObjectDict.Clear();
+		ToolGunHandler.RecentObjectIds.Clear();
 		PickupEventsHandler.ButtonPickups.Clear();
 		PickupEventsHandler.PickupUsesLeft.Clear();
 		IndicatorObject.Dictionary.Clear();

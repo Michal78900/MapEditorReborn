@@ -20,7 +20,7 @@ public class Select : ICommand
 	public string[] Aliases { get; } = ["sel", "choose"];
 
 	/// <inheritdoc/>
-	public string Description => "Selects the object which you are looking at.";
+	public string Description => "Selects the object which you are looking at, the one with the given ID or the last one you created or selected (last).";
 
 	public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
 	{
@@ -40,6 +40,19 @@ public class Select : ICommand
 		if (arguments.Count > 0)
 		{
 			string id = arguments.At(0);
+			if (id.Equals("last", StringComparison.OrdinalIgnoreCase))
+			{
+				if (!ToolGunHandler.TryGetLastObject(player, out MapEditorObject lastObject))
+				{
+					response = "None of the objects you created or selected exist anymore!";
+					return false;
+				}
+
+				ToolGunHandler.SelectObject(player, lastObject);
+				response = $"You've successfully selected {lastObject.DisplayName} ({lastObject.Id})!";
+				return true;
+			}
+
 			if (ToolGunHandler.TryGetObjectById(id, out MapEditorObject idObject))
 			{
 				ToolGunHandler.SelectObject(player, idObject);

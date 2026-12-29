@@ -14,17 +14,22 @@ public static class ToolGunHandler
 {
 	public static Dictionary<Player, MapEditorObject> PlayerSelectedObjectDict { get; private set; } = [];
 
+	/// <summary>
+	/// The IDs of objects each player created or selected, from the oldest. Some of them may not exist anymore.
+	/// </summary>
+	internal static readonly Dictionary<Player, List<string>> RecentObjectIds = [];
+
 	public static void CreateObject(Player player, ToolGunObjectType objectType, string schematicName = "")
 	{
 		if (!Raycast(player, out RaycastHit hit))
 			return;
 
-		CreateObject(hit.point, objectType, schematicName);
-		if (Config.AutoSelect)
-			SelectObject(player, MapUtils.UntitledMap.SpawnedObjects.LastOrDefault());
+		CreateObject(player, hit.point, objectType, schematicName);
 	}
 
-	public static void CreateObject(Vector3 position, ToolGunObjectType objectType, string schematicName = "")
+	public static void CreateObject(Vector3 position, ToolGunObjectType objectType, string schematicName = "") => CreateObject(null, position, objectType, schematicName);
+
+	internal static void CreateObject(Player? player, Vector3 position, ToolGunObjectType objectType, string schematicName = "")
 	{
 		Room room = RoomExtensions.GetBestRoomForPlacement(position);
 
@@ -74,6 +79,13 @@ public static class ToolGunHandler
 
 			IndicatorObject.TrySpawnOrUpdateIndicator(mapEditorObject);
 		}
+
+		if (player is null || !TryGetObjectById(id, out MapEditorObject createdObject))
+			return;
+
+		AddRecentObject(player, id);
+		if (Config.AutoSelect)
+			SelectObject(player, createdObject);
 	}
 
 	public static void DeleteObject(MapEditorObject mapEditorObject)
@@ -122,13 +134,9 @@ public static class ToolGunHandler
 
 	public static void SelectObject(Player player, MapEditorObject mapEditorObject)
 	{
-		if (!PlayerSelectedObjectDict.ContainsKey(player))
-		{
-			PlayerSelectedObjectDict.Add(player, mapEditorObject);
-			return;
-		}
-
 		PlayerSelectedObjectDict[player] = mapEditorObject;
+		if (mapEditorObject != null)
+			AddRecentObject(player, mapEditorObject.Id);
 	}
 
 	public static bool TryGetObjectById(string id, out MapEditorObject mapEditorObject)
@@ -147,6 +155,41 @@ public static class ToolGunHandler
 
 		mapEditorObject = null!;
 		return false;
+	}
+
+	/// <summary>
+	/// Gets the last object the player created or selected that still exists.
+	/// </summary>
+	internal static bool TryGetLastObject(Player player, out MapEditorObject mapEditorObject)
+	{
+		mapEditorObject = null!;
+		if (!RecentObjectIds.TryGetValue(player, out List<string> ids))
+			return false;
+
+		for (int i = ids.Count - 1; i >= 0; i--)
+		{
+			if (TryGetObjectById(ids[i], out mapEditorObject))
+				return true;
+		}
+
+		return false;
+	}
+
+	private static void AddRecentObject(Player player, string id)
+	{
+		List<string> ids = RecentObjectIds.GetOrAdd(player, () => []);
+		ids.Remove(id);
+		ids.Add(id);
+	}
+
+	internal static void ReplaceRecentObjectId(string oldId, string newId)
+	{
+		foreach (List<string> ids in RecentObjectIds.Values)
+		{
+			int index = ids.IndexOf(oldId);
+			if (index != -1)
+				ids[index] = newId;
+		}
 	}
 
 	public static bool Raycast(Player player, out RaycastHit hit) => Raycast(player.Camera.position, player.Camera.forward, out hit);
