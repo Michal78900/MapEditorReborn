@@ -78,7 +78,6 @@ public class ToolGunDisplay
 
 	// The tool gun, on the right.
 	private readonly HudElement _tool;
-	private readonly HudElement _toolPanel;
 	private readonly HudElement _modeLine;
 	private readonly HudText _mode;
 	private readonly HudText _modeHint;
@@ -105,8 +104,8 @@ public class ToolGunDisplay
 	private bool _isConstructed;
 	private float _nextUpdate;
 
+	// Null when the tool gun isn't in the hand.
 	private ToolGunItem? _toolGun;
-	private bool _isHoldingToolGun;
 	private float _controlsEnd;
 	private MapEditorObject? _selectedObject;
 
@@ -182,7 +181,6 @@ public class ToolGunDisplay
 
 		DisplayElement toolPanel = AddPanel(tool);
 		toolPanel.Position.Position = Position.Relative;
-		_toolPanel = new HudElement(toolPanel);
 
 		DisplayElement modeLine = toolPanel.AddElement();
 		modeLine.Position.Position = Position.Absolute;
@@ -342,18 +340,17 @@ public class ToolGunDisplay
 
 	private void Update()
 	{
-		bool wasHoldingToolGun = _isHoldingToolGun;
-		_isHoldingToolGun = _player.CurrentItem.IsToolGun(out ToolGunItem toolGun);
-		_toolGun = _isHoldingToolGun || ToolGunItem.TryGet(_player, out toolGun) ? toolGun : null;
+		bool wasHoldingToolGun = _toolGun != null;
+		_toolGun = _player.CurrentItem.IsToolGun(out ToolGunItem toolGun) ? toolGun : null;
 		_selectedObject = ToolGunHandler.TryGetSelectedMapObject(_player, out MapEditorObject selectedObject) ? selectedObject : null;
 
-		if (_toolGun == null && _selectedObject == null)
+		if (_toolGun == null && _selectedObject == null && !ToolGunItem.TryGet(_player, out _))
 		{
 			_hud.Shown.Set(false);
 			return;
 		}
 
-		if (_isHoldingToolGun && !wasHoldingToolGun)
+		if (_toolGun != null && !wasHoldingToolGun)
 			_controlsEnd = Time.time + ControlsDuration;
 
 		RaycastHit? hit = ToolGunHandler.Raycast(_player, out RaycastHit raycastHit) ? raycastHit : null;
@@ -457,10 +454,7 @@ public class ToolGunDisplay
 		if (isSchematic)
 			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Use: mp schematic (name)");
 
-		// The tool gun doesn't work until it's in the hand again.
-		_toolPanel.Opacity.Set(_isHoldingToolGun ? 1f : 0.45f);
-
-		bool showControls = _isHoldingToolGun && Time.time < _controlsEnd;
+		bool showControls = Time.time < _controlsEnd;
 		_controls.Shown.Set(showControls);
 		if (!showControls)
 			return;
@@ -486,7 +480,7 @@ public class ToolGunDisplay
 	{
 		MapEditorObject? mapEditorObject = null;
 		bool isCreating = _toolGun is { CreateMode: true };
-		bool isShown = _isHoldingToolGun && hit != null;
+		bool isShown = _toolGun != null && hit != null;
 
 		if (isShown && !isCreating)
 			isShown = _toolGun is { SelectMode: true } or { DeleteMode: true } && ToolGunHandler.TryGetMapObject(hit!.Value.transform, out mapEditorObject) && mapEditorObject != null;
