@@ -269,7 +269,7 @@ public class ToolGunDisplay
 	}
 
 	/// <summary>
-	/// Displays the HUD to everyone who holds the tool gun or has a selected object, and updates it. It should be called every frame.
+	/// Displays the HUD to everyone who has the tool gun or a selected object, and updates it. It should be called every frame.
 	/// </summary>
 	internal static void UpdateAll()
 	{
@@ -280,7 +280,7 @@ public class ToolGunDisplay
 
 			if (!Displays.TryGetValue(player, out ToolGunDisplay display))
 			{
-				if (!player.CurrentItem.IsToolGun(out _) && !ToolGunHandler.TryGetSelectedMapObject(player, out _))
+				if (!ToolGunItem.TryGet(player, out _) && !ToolGunHandler.TryGetSelectedMapObject(player, out _))
 					continue;
 
 				display = new ToolGunDisplay(player);
@@ -344,16 +344,15 @@ public class ToolGunDisplay
 	{
 		bool wasHoldingToolGun = _isHoldingToolGun;
 		_isHoldingToolGun = _player.CurrentItem.IsToolGun(out ToolGunItem toolGun);
+		_toolGun = _isHoldingToolGun || ToolGunItem.TryGet(_player, out toolGun) ? toolGun : null;
 		_selectedObject = ToolGunHandler.TryGetSelectedMapObject(_player, out MapEditorObject selectedObject) ? selectedObject : null;
 
-		if (!_isHoldingToolGun && _selectedObject == null)
+		if (_toolGun == null && _selectedObject == null)
 		{
-			_toolGun = null;
 			_hud.Shown.Set(false);
 			return;
 		}
 
-		_toolGun = _isHoldingToolGun || ToolGunItem.TryGet(_player, out toolGun) ? toolGun : null;
 		if (_isHoldingToolGun && !wasHoldingToolGun)
 			_controlsEnd = Time.time + ControlsDuration;
 
