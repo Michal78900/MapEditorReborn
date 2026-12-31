@@ -1,6 +1,8 @@
+using MER.Events.Handlers;
 using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.Serializable.Schematics;
+using NorthwoodLib.Pools;
 using UnityEngine;
 using Utf8Json;
 using YamlDotNet.Core;
@@ -48,18 +50,41 @@ public static class MapUtils
 		map.Reload();
 
 		LoadedMaps.Add(mapName, map);
+		Maps.OnLoaded(new(map));
 	}
 
 	public static bool UnloadMap(string mapName)
 	{
-		if (!LoadedMaps.ContainsKey(mapName))
+		if (!LoadedMaps.TryGetValue(mapName, out MapSchematic map))
 			return false;
 
-		foreach (MapEditorObject mapEditorObject in LoadedMaps[mapName].SpawnedObjects)
+		foreach (MapEditorObject mapEditorObject in map.SpawnedObjects)
 			mapEditorObject.Destroy();
 
 		LoadedMaps.Remove(mapName);
+		RaiseUnloaded(map);
 		return true;
+	}
+
+	/// <summary>
+	/// Forgets all maps after a round restart. The game has already destroyed their objects.
+	/// </summary>
+	internal static void ClearLoadedMaps()
+	{
+		List<MapSchematic> maps = ListPool<MapSchematic>.Shared.Rent(LoadedMaps.Values);
+		LoadedMaps.Clear();
+
+		foreach (MapSchematic map in maps)
+			RaiseUnloaded(map);
+
+		ListPool<MapSchematic>.Shared.Return(maps);
+	}
+
+	// The map for new objects is never loaded from a file, so it doesn't raise Loaded either.
+	private static void RaiseUnloaded(MapSchematic map)
+	{
+		if (map.Name != UntitledMapName)
+			Maps.OnUnloaded(new(map));
 	}
 
 	public static bool TryGetMapData(string mapName, out MapSchematic mapSchematic)
