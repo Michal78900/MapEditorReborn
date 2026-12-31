@@ -3,6 +3,7 @@ UnityEngine.CoreModule
 UnityEngine.SharedInternalsModule
 UnityEngine.AnimationModule
 UnityEngine.AssetBundleModule
+UnityEngine.AudioModule
 UnityEngine.PhysicsModule
 Unity.TextMeshPro
 Northwood.SCPSL
