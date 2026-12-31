@@ -159,7 +159,8 @@ public class Modify : ICommand
 
 			string id = mapEditorObject.Id;
 			MapSchematic oldMap = mapEditorObject.Map;
-			if (!MapUtils.LoadedMaps.TryGetValue(newMapName, out MapSchematic newMap))
+			bool isLoaded = MapUtils.LoadedMaps.TryGetValue(newMapName, out MapSchematic newMap);
+			if (!isLoaded)
 			{
 				try
 				{
@@ -185,6 +186,10 @@ public class Modify : ICommand
 
 			oldMap.Reload();
 			newMap.Reload();
+
+			if (!isLoaded)
+				Maps.OnLoaded(new(newMap));
+
 			OnReloaded(player, id, nameof(MapEditorObject.MapName), mapEditorObject.MapName, newMapName);
 			response = "You've successfully modified the object's map!";
 			return true;

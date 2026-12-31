@@ -14,7 +14,7 @@ public class GenericEventsHandler : CustomEventsHandler
 	{
 		PrefabManager.RegisterPrefabs();
 
-		MapUtils.LoadedMaps.Clear();
+		MapUtils.ClearLoadedMaps();
 		ToolGunItem.ItemDictionary.Clear();
 		ToolGunHandler.PlayerSelectedObjectDict.Clear();
 		ToolGunHandler.RecentObjectIds.Clear();

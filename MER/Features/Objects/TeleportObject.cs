@@ -1,4 +1,6 @@
 using LabApi.Features.Wrappers;
+using MER.Events.Arguments;
+using MER.Events.Handlers;
 using MER.Features.Serializable;
 using Mirror;
 using NorthwoodLib.Pools;
@@ -258,6 +260,14 @@ public class TeleportObject : MonoBehaviour
 		if (target == null)
 			return;
 
+		TeleportingEventArgs ev = new(player, this, target);
+		Teleport.OnTeleporting(ev);
+
+		// A plugin could have destroyed the target.
+		target = ev.Target;
+		if (!ev.IsAllowed || target == null)
+			return;
+
 		// The target gets the cooldown too, so the player isn't sent straight back.
 		DateTime nextTimeUse = DateTime.Now.AddSeconds(Base.Cooldown);
 		_nextTimeUse[player.NetworkId] = nextTimeUse;
@@ -265,5 +275,7 @@ public class TeleportObject : MonoBehaviour
 
 		player.Position = target.gameObject.transform.position;
 		player.LookRotation = target.gameObject.transform.eulerAngles;
+
+		Teleport.OnTeleported(new(player, this, target));
 	}
 }
