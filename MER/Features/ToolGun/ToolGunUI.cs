@@ -1,219 +1,189 @@
+using System.Collections;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
 using LabApi.Features.Wrappers;
-using MapGeneration;
-using NorthwoodLib.Pools;
-using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
+using MER.Features.Serializable;
+using MER.Features.Serializable.Schematics;
+using NorthwoodLib.Pools;
 using UnityEngine;
+using YamlDotNet.Serialization;
 
 namespace MER.Features.ToolGun;
 
 /// <summary>
-/// Content of every tool gun HUD section. A <see langword="null"/> section is hidden.
+/// Texts displayed by <see cref="ToolGunDisplay"/>.
 /// </summary>
-public readonly record struct HudContent(string? Object, string? ToolMode, CarouselContent? Carousel, string? ToolInfo, string? Maps, string? Controls)
+internal static class ToolGunUI
 {
-	public bool IsEmpty => Object == null && ToolMode == null && Carousel == null && ToolInfo == null && Maps == null && Controls == null;
+	public static readonly Color TextColor = new(0.93f, 0.94f, 0.95f);
+	public static readonly Color FaintColor = new(0.93f, 0.94f, 0.95f, 0.55f);
+	public static readonly Color GreenColor = new(0.45f, 0.80f, 0.52f);
+	public static readonly Color YellowColor = new(0.95f, 0.78f, 0.35f);
+	public static readonly Color RedColor = new(0.92f, 0.42f, 0.40f);
+
+	private const int MaxValueLength = 64;
+	private const int MaxMaps = 8;
+
+	private static readonly Dictionary<Type, ObjectLayout> Layouts = [];
+
+	/// <summary>
+	/// Gets the properties to display for a type of map objects.
+	/// </summary>
+	public static ObjectLayout GetLayout(Type type)
+	{
+		if (!Layouts.TryGetValue(type, out ObjectLayout layout))
+		{
+			layout = new ObjectLayout(
+				IsSaved(type, nameof(SerializableObject.Position)),
+				IsSaved(type, nameof(SerializableObject.Rotation)),
+				IsSaved(type, nameof(SerializableObject.Scale)),
+				type.GetModifiableProperties().ToArray());
+
+			Layouts.Add(type, layout);
+		}
+
+		return layout;
+	}
+
+	public static string GetObjectName(MapEditorObject mapEditorObject)
+	{
+		if (mapEditorObject.TryGetComponent(out SchematicObject schematicObject))
+			return schematicObject.Name;
+
+		return mapEditorObject.Base.GetType().Name.Replace("Serializable", "");
+	}
+
+	/// <summary>
+	/// Gets a property as text, with the color of the text and, for properties with a color, the color itself.
+	/// </summary>
+	public static string GetValue(PropertyInfo property, object? value, out Color textColor, out Color? swatch)
+	{
+		textColor = TextColor;
+		swatch = null;
+
+		switch (value)
+		{
+			case null:
+			case string { Length: 0 }:
+				textColor = FaintColor;
+				return "none";
+
+			case bool boolean:
+				textColor = boolean ? GreenColor : RedColor;
+				return boolean ? "Yes" : "No";
+
+			case float number:
+				return number.ToString("0.###", CultureInfo.InvariantCulture);
+
+			case Vector3 vector:
+				return vector.ToString("0.###", CultureInfo.InvariantCulture);
+
+			case string text when property.Name.Contains("Color"):
+				Color color = text.GetColorFromString();
+				swatch = new Color(Mathf.Clamp01(color.r), Mathf.Clamp01(color.g), Mathf.Clamp01(color.b));
+				return Escape(text);
+
+			case string text:
+				return Escape(text);
+
+			case ICollection collection:
+				return GetCollection(collection, out textColor);
+
+			default:
+				return Escape(Convert.ToString(value, CultureInfo.InvariantCulture));
+		}
+	}
+
+	/// <summary>
+	/// Gets the names of loaded maps with the number of their objects. Maps with unsaved changes have a star.
+	/// </summary>
+	public static string GetLoadedMaps()
+	{
+		StringBuilder sb = StringBuilderPool.Shared.Rent();
+		int count = 0;
+
+		foreach (KeyValuePair<string, MapSchematic> pair in MapUtils.LoadedMaps)
+		{
+			if (pair.Key == MapUtils.UntitledMapName && pair.Value.SpawnedObjects.Count == 0)
+				continue;
+
+			count++;
+			if (count > MaxMaps)
+				continue;
+
+			if (sb.Length > 0)
+				sb.Append('\n');
+
+			sb.Append(Escape(pair.Key));
+			if (pair.Value.IsDirty)
+				sb.Append($"<color={YellowColor.ToHex()}>*</color>");
+
+			sb.Append($"  <alpha=#8C>{pair.Value.SpawnedObjects.Count}<alpha=#FF>");
+		}
+
+		if (count > MaxMaps)
+			sb.Append($"\n<alpha=#8C>+ {count - MaxMaps} more<alpha=#FF>");
+
+		if (count == 0)
+			sb.Append("<alpha=#8C>none<alpha=#FF>");
+
+		return StringBuilderPool.Shared.ToStringReturn(sb);
+	}
+
+	/// <summary>
+	/// Gets the ID of a room. If the facility has more rooms like this one, adds which of them it is.
+	/// </summary>
+	public static string GetRoom(Room room)
+	{
+		int count = room.GetCopyCount();
+		return count > 1 ? $"{room.GetRoomStringId()}  <alpha=#8C>{room.GetRoomIndex() + 1} of {count}<alpha=#FF>" : room.GetRoomStringId();
+	}
+
+	public static string GetNumber(float number, string format) => number.ToString(format, CultureInfo.InvariantCulture);
+
+	/// <summary>
+	/// Makes text from users safe to display: in one line, not too long and without rich text tags.
+	/// </summary>
+	public static string Escape(string text)
+	{
+		if (text.Length > MaxValueLength)
+			text = text.Substring(0, MaxValueLength) + "...";
+
+		return $"<noparse>{text.Replace("\r", string.Empty).Replace('\n', ' ').Replace("</noparse>", string.Empty)}</noparse>";
+	}
+
+	private static string GetCollection(ICollection collection, out Color textColor)
+	{
+		textColor = collection.Count == 0 ? FaintColor : TextColor;
+		if (collection.Count == 0)
+			return "none";
+
+		StringBuilder sb = StringBuilderPool.Shared.Rent();
+		foreach (object? item in collection)
+		{
+			// Only the number is displayed for settings with their own properties, like the loot of lockers.
+			if (item is not (string or Enum))
+			{
+				StringBuilderPool.Shared.Return(sb);
+				return collection.Count.ToString(CultureInfo.InvariantCulture);
+			}
+
+			if (sb.Length > 0)
+				sb.Append(", ");
+
+			sb.Append(item);
+		}
+
+		return Escape(StringBuilderPool.Shared.ToStringReturn(sb));
+	}
+
+	private static bool IsSaved(Type type, string propertyName) => !Attribute.IsDefined(type.GetProperty(propertyName), typeof(YamlIgnoreAttribute));
 }
 
 /// <summary>
-/// The three cells of the object type carousel shown in CREATE mode.
+/// What the HUD displays for a type of map objects.
 /// </summary>
-public readonly record struct CarouselContent(string Previous, string Current, string Next);
-
-public static class ToolGunUI
-{
-	/// <summary>
-	/// Builds the content of every HUD section for the given player.
-	/// </summary>
-	public static HudContent Build(Player player)
-	{
-		bool holdsToolGun = player.CurrentItem.IsToolGun(out ToolGunItem toolGun);
-		string? objectPanel = GetObjectPanel(player);
-
-		if (!holdsToolGun)
-			return new HudContent(objectPanel, null, null, null, objectPanel != null ? GetMapsPanel() : null, null);
-
-		RaycastHit? hit = ToolGunHandler.Raycast(player, out RaycastHit raycastHit) ? raycastHit : null;
-
-		return new HudContent(
-			objectPanel,
-			GetToolGunModeString(toolGun, hit),
-			toolGun.CreateMode ? GetTypeCarousel(toolGun) : null,
-			GetToolInfo(player, hit),
-			GetMapsPanel(),
-			GetControlsPanel(toolGun));
-	}
-
-	/// <summary>
-	/// Builds the selected object panel content, or <see langword="null"/> if nothing is selected.
-	/// </summary>
-	public static string? GetObjectPanel(Player player)
-	{
-		if (!ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject mapEditorObject) || mapEditorObject == null)
-			return null;
-
-		object instance = mapEditorObject.GetType().GetField("Base").GetValue(mapEditorObject);
-		List<PropertyInfo> properties = instance.GetType().GetProperties().ToList();
-
-		StringBuilder sb = StringBuilderPool.Shared.Rent();
-
-		sb.Append("MapName: ").Append(MapUtils.GetColoredMapName(mapEditorObject.MapName)).Append('\n');
-		sb.Append("ID: ").Append(MapUtils.GetColoredString(mapEditorObject.Id));
-
-		foreach (string property in properties.GetColoredProperties(instance))
-			sb.Append('\n').Append(property);
-
-		return StringBuilderPool.Shared.ToStringReturn(sb);
-	}
-
-	/// <summary>
-	/// Builds the tool gun info lines: aim info, player position and room.
-	/// </summary>
-	public static string GetToolInfo(Player player, RaycastHit? hit)
-	{
-		StringBuilder sb = StringBuilderPool.Shared.Rent();
-
-		sb.Append(GetAimString(player, hit)).Append('\n');
-		sb.Append($"{player.Position:F3}").Append('\n');
-		sb.Append(GetRoomString(player));
-
-		return StringBuilderPool.Shared.ToStringReturn(sb);
-	}
-
-	/// <summary>
-	/// Builds the loaded maps panel content, or <see langword="null"/> if there is nothing to show.
-	/// </summary>
-	public static string? GetMapsPanel()
-	{
-		StringBuilder sb = StringBuilderPool.Shared.Rent();
-		sb.Append("<b>Loaded maps</b>");
-
-		int count = 0;
-		foreach (KeyValuePair<string, Serializable.MapSchematic> pair in MapUtils.LoadedMaps)
-		{
-			Serializable.MapSchematic map = pair.Value;
-			if (pair.Key == MapUtils.UntitledMapName && map.SpawnedObjects.Count == 0)
-				continue;
-
-			sb.Append('\n').Append(MapUtils.GetColoredMapName(pair.Key));
-			if (map.IsDirty)
-				sb.Append("<color=yellow><b>*</b></color>");
-
-			sb.Append($" <color=#AAAAAA>({map.SpawnedObjects.Count})</color>");
-			count++;
-		}
-
-		if (count == 0)
-			sb.Append("\n<color=#AAAAAA><i>none</i></color>");
-
-		return StringBuilderPool.Shared.ToStringReturn(sb);
-	}
-
-	/// <summary>
-	/// Builds the controls cheat sheet for the current tool gun mode.
-	/// Uses action names instead of physical keys, because players can rebind them.
-	/// </summary>
-	public static string GetControlsPanel(ToolGunItem toolGun)
-	{
-		string shootAction = toolGun.CreateMode ? "Place" : toolGun.DeleteMode ? "Delete" : toolGun.SelectMode ? "Select" : "-";
-
-		StringBuilder sb = StringBuilderPool.Shared.Rent();
-		sb.Append($"{shootAction} <color=#FFD54F>[Shoot]</color>\n");
-		sb.Append("Create ↔ Delete <color=#FFD54F>[Flashlight]</color>\n");
-		sb.Append("Select mode <color=#FFD54F>[Aim]</color>");
-
-		if (toolGun.CreateMode)
-			sb.Append("\nPrev / Next type <color=#FFD54F>[Reload] / [Drop]</color>");
-
-		return StringBuilderPool.Shared.ToStringReturn(sb);
-	}
-
-	private static string GetToolGunModeString(ToolGunItem toolGun, RaycastHit? hit)
-	{
-		if (toolGun.CreateMode)
-			return "<color=green>CREATE</color>";
-
-		string name = " ";
-		if (TryGetHitMapObject(hit, out MapEditorObject mapEditorObject))
-		{
-			name = mapEditorObject.gameObject.TryGetComponent(out SchematicObject schematicObject)
-				? schematicObject.Name.ToUpper()
-				: mapEditorObject.Base.ToString().Split('.').Last().Replace("Serializable", "").ToUpper();
-
-			name = $"<color=yellow>{name}</color>  {MapUtils.GetColoredString(mapEditorObject.Id)} <color=#AAAAAA>in</color> {MapUtils.GetColoredMapName(mapEditorObject.MapName)}";
-		}
-
-		if (toolGun.DeleteMode)
-			return $"<color=red>DELETE</color>\n{name}";
-
-		if (toolGun.SelectMode)
-			return $"<color=yellow>SELECT</color>\n{name}";
-
-		return " ";
-	}
-
-	private static CarouselContent GetTypeCarousel(ToolGunItem toolGun)
-	{
-		ToolGunObjectType current = toolGun.SelectedObjectToSpawn;
-
-		string currentName;
-		if (current == ToolGunObjectType.Schematic)
-		{
-			currentName = $"SCHEMATIC: {toolGun.SchematicName?.ToUpper() ?? "Choose one with: mp schematic (name)"}";
-		}
-		else
-		{
-			currentName = current.ToString().ToUpper();
-		}
-
-		// Same wrap-around rules as the ToolGunItem.SelectedObjectToSpawn setter.
-		int count = ToolGunItem.TypesDictionary.Count;
-		ToolGunObjectType previous = (ToolGunObjectType)(((int)current - 1 + count) % count);
-		ToolGunObjectType next = (ToolGunObjectType)(((int)current + 1) % count);
-
-		return new CarouselContent(
-			$"<color=#888888>‹ {previous.ToString().ToUpper()}</color>",
-			$"<color=yellow><b>{currentName}</b></color>",
-			$"<color=#888888>{next.ToString().ToUpper()} ›</color>");
-	}
-
-	private static string GetAimString(Player player, RaycastHit? hit)
-	{
-		if (hit is not RaycastHit h)
-			return "<color=#AAAAAA>Aim: -</color>";
-
-		Room room = RoomExtensions.GetRoomAtPosition(h.point);
-		Vector3 local = room.Name == RoomName.SzExterior ? h.point : room.Transform.InverseTransformPoint(h.point);
-		float distance = Vector3.Distance(player.Camera.position, h.point);
-
-		return $"<color=#AAAAAA>Aim:</color> <color=yellow>{distance:F2} m</color>  {h.point:F2}  <color=#AAAAAA>local</color> {local:F2}";
-	}
-
-	private static bool TryGetHitMapObject(RaycastHit? hit, out MapEditorObject mapEditorObject)
-	{
-		mapEditorObject = null!;
-		return hit is RaycastHit h && ToolGunHandler.TryGetMapObject(h.transform, out mapEditorObject) && mapEditorObject != null;
-	}
-
-	private static string GetRoomString(Player player)
-	{
-		Room room = RoomExtensions.GetRoomAtPosition(player.Camera.transform.position);
-		List<Room> list = ListPool<Room>.Shared.Rent(Room.List.Where(x => x.Base != null && x.Zone == room.Zone && x.Shape == room.Shape && x.Name == room.Name));
-
-		string roomString;
-		if (list.Count == 1)
-		{
-			roomString = room.GetRoomStringId();
-		}
-		else
-		{
-			roomString = $"{room.GetRoomStringId()} ({list.IndexOf(room)}) ({list.Count})";
-		}
-
-		ListPool<Room>.Shared.Return(list);
-		return roomString;
-	}
-}
+internal sealed record ObjectLayout(bool HasPosition, bool HasRotation, bool HasScale, PropertyInfo[] Properties);

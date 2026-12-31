@@ -23,7 +23,6 @@ public class ToolGunEventsHandler : CustomEventsHandler
 	public override void OnServerRoundStarted()
 	{
 		Timing.KillCoroutines(_toolGunCoroutine);
-		ToolGunDisplay.Clear();
 		_toolGunCoroutine = Timing.RunCoroutine(ToolGunGUI());
 	}
 
@@ -31,45 +30,9 @@ public class ToolGunEventsHandler : CustomEventsHandler
 	{
 		while (true)
 		{
-			yield return Timing.WaitForSeconds(0.1f);
+			yield return Timing.WaitForOneFrame;
 
-			foreach (Player player in Player.List)
-			{
-				if (player.IsHost)
-					continue;
-
-				HudContent content;
-				try
-				{
-					content = ToolGunUI.Build(player);
-				}
-				catch (Exception e)
-				{
-					Logger.Error(e);
-					content = new HudContent(null, "<color=red>ERROR: Check server console</color>", null, null, null, null);
-				}
-
-				ToolGunDisplay display;
-				if (content.IsEmpty)
-				{
-					// Don't create a canvas for players that never used the tool gun.
-					if (!ToolGunDisplay.TryGet(player, out display))
-						continue;
-				}
-				else
-				{
-					display = ToolGunDisplay.Get(player);
-				}
-
-				try
-				{
-					display.Update(content);
-				}
-				catch (Exception e)
-				{
-					Logger.Error(e);
-				}
-			}
+			ToolGunDisplay.UpdateAll();
 		}
 	}
 
