@@ -140,10 +140,10 @@ public class ToolGunDisplay
 
 		DisplayElement title = AddRow(selected);
 		_objectName = AddText(title, TitleSize, FontType.RobotoBold, grow: true);
-		_objectId = AddText(title, TextSize, FontType.RobotoMonoRegular, ToolGunUI.FaintColor);
+		_objectId = AddText(title, TextSize, FontType.RobotoMonoRegular);
 
 		DisplayElement map = AddRow(selected);
-		_objectMap = AddText(map, TextSize, color: ToolGunUI.FaintColor, grow: true);
+		_objectMap = AddText(map, TextSize, grow: true);
 		_objectUnsaved = AddText(map, TextSize, color: ToolGunUI.YellowColor, content: "unsaved");
 
 		AddLine(selected);
@@ -252,7 +252,7 @@ public class ToolGunDisplay
 			text.Spacing.MarginRight = 4f;
 		}
 
-		_targetMap = AddText(targetPanel, SmallTextSize, color: ToolGunUI.FaintColor, align: TextAnchor.MiddleCenter);
+		_targetMap = AddText(targetPanel, SmallTextSize, align: TextAnchor.MiddleCenter);
 
 		DisplayElement error = _canvas.AddElement();
 		error.Position.Position = Position.Absolute;
@@ -397,8 +397,8 @@ public class ToolGunDisplay
 		ObjectLayout layout = ToolGunUI.GetLayout(serializableObject.GetType());
 
 		_objectName.Content.Set(ToolGunUI.Escape(ToolGunUI.GetObjectName(_selectedObject)));
-		_objectId.Content.Set(_selectedObject.Id);
-		_objectMap.Content.Set(ToolGunUI.Escape(_selectedObject.MapName));
+		_objectId.Content.Set(MapUtils.GetColoredString(_selectedObject.Id));
+		_objectMap.Content.Set(MapUtils.GetColoredMapName(_selectedObject.MapName));
 		_objectUnsaved.Shown.Set(MapUtils.LoadedMaps.TryGetValue(_selectedObject.MapName, out MapSchematic map) && map.IsDirty);
 
 		_vectorRows[0].Shown.Set(layout.HasPosition);
@@ -511,7 +511,7 @@ public class ToolGunDisplay
 		_targetAction.Content.Set(isDeleting ? "DELETE" : "SELECT");
 		_targetAction.Color.Set(isDeleting ? ToolGunUI.RedColor : ToolGunUI.YellowColor);
 		_targetName.Content.Set(ToolGunUI.Escape(ToolGunUI.GetObjectName(mapEditorObject!)));
-		_targetMap.Content.Set($"{mapEditorObject!.Id} in {ToolGunUI.Escape(mapEditorObject.MapName)}");
+		_targetMap.Content.Set($"{MapUtils.GetColoredString(mapEditorObject!.Id)} <alpha=#8C>in<alpha=#FF> {MapUtils.GetColoredMapName(mapEditorObject.MapName)}");
 	}
 
 	private void UpdateWheel()

@@ -117,7 +117,7 @@ internal static class ToolGunUI
 			if (sb.Length > 0)
 				sb.Append('\n');
 
-			sb.Append(Escape(pair.Key));
+			sb.Append(MapUtils.GetColoredMapName(pair.Key));
 			if (pair.Value.IsDirty)
 				sb.Append($"<color={YellowColor.ToHex()}>*</color>");
 
@@ -174,10 +174,11 @@ internal static class ToolGunUI
 			if (sb.Length > 0)
 				sb.Append(", ");
 
-			sb.Append(item);
+			// Texts in lists are IDs, like the targets of teleports.
+			sb.Append(item is string id ? MapUtils.GetColoredString(id) : item.ToString());
 		}
 
-		return Escape(StringBuilderPool.Shared.ToStringReturn(sb));
+		return StringBuilderPool.Shared.ToStringReturn(sb);
 	}
 
 	private static bool IsSaved(Type type, string propertyName) => !Attribute.IsDefined(type.GetProperty(propertyName), typeof(YamlIgnoreAttribute));
