@@ -209,7 +209,7 @@ public class ToolGunDisplay
 		{
 			bool isSelected = WheelOffsets[i] == 0;
 			DisplayText type = wheelTypes.AddText();
-			_wheelTypes[i] = StyleText(type, isSelected ? TitleSize : TextSize, isSelected ? FontType.RobotoBold : FontType.RobotoRegular);
+			_wheelTypes[i] = StyleText(type, isSelected ? TitleSize : TextSize, isSelected ? FontType.RobotoBold : FontType.RobotoRegular, margin: 0f);
 			type.Size.Height = WheelRowHeight;
 			type.Display.Opacity = isSelected ? 1f : Math.Abs(WheelOffsets[i]) == 1 ? 0.55f : 0.25f;
 		}
@@ -636,7 +636,7 @@ public class ToolGunDisplay
 		return hudText;
 	}
 
-	private static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft)
+	private static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, float margin = 2f)
 	{
 		text.Text.Font = font;
 		text.Text.FontSize = size;
@@ -644,6 +644,16 @@ public class ToolGunDisplay
 		text.Text.Wrap = WhiteSpace.NoWrap;
 		text.Text.Overflow = TextOverflow.Ellipsis;
 		text.Display.Overflow = Overflow.Hidden;
+
+		// By default, the game adds uneven spacing around texts.
+		text.Spacing.MarginTop = margin;
+		text.Spacing.MarginBottom = margin;
+		text.Spacing.MarginLeft = 0f;
+		text.Spacing.MarginRight = 0f;
+		text.Spacing.PaddingTop = 0f;
+		text.Spacing.PaddingBottom = 0f;
+		text.Spacing.PaddingLeft = 0f;
+		text.Spacing.PaddingRight = 0f;
 
 		HudText hudText = new(text);
 		hudText.Color.Set(color ?? ToolGunUI.TextColor);
@@ -731,7 +741,7 @@ public class ToolGunDisplay
 			line.Background.Color = color;
 
 			DisplayText label = parent.AddText();
-			_label = StyleText(label, TextSize, FontType.RobotoBold, color, TextAnchor.MiddleCenter);
+			_label = StyleText(label, TextSize, FontType.RobotoBold, color, TextAnchor.MiddleCenter, 0f);
 			_label.Content.Set(name);
 			label.Position.Position = Position.Absolute;
 			label.Size.Width = AxisLabelSize;
