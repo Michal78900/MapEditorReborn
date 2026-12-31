@@ -16,6 +16,7 @@
     <Reference Include="UnityEngine.AnimationModule" />
     <Reference Include="UnityEngine.CoreModule" />
     <Reference Include="UnityEngine.AssetBundleModule" />
+    <Reference Include="UnityEngine.AudioModule" />
     <Reference Include="UnityEngine.PhysicsModule" />
     <Reference Include="Unity.TextMeshPro" />
     <Reference Include="Mirror" />

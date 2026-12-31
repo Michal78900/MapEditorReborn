@@ -227,13 +227,19 @@ public class SchematicObject : MonoBehaviour
 		{
 			isAnimated = true;
 
-			// Lights need this component before the animators are added. It sets their initial values, which animators remember and can restore later.
+			// Animated blocks need these components before the animators are added. They set their initial values, which animators remember and can restore later.
 			foreach (GameObject animatedObject in _animators.Keys)
 			{
 				foreach (LightSourceToy light in animatedObject.GetComponentsInChildren<LightSourceToy>())
 				{
 					if (!light.TryGetComponent(out AnimatedLight _))
 						light.gameObject.AddComponent<AnimatedLight>();
+				}
+
+				foreach (SpeakerToy speaker in animatedObject.GetComponentsInChildren<SpeakerToy>())
+				{
+					if (!speaker.TryGetComponent(out AnimatedSpeaker _))
+						speaker.gameObject.AddComponent<AnimatedSpeaker>();
 				}
 			}
 
