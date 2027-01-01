@@ -1,6 +1,7 @@
 global using Logger = LabApi.Features.Console.Logger;
 
 using HarmonyLib;
+using InventorySystem;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features;
 using LabApi.Loader.Features.Paths;
@@ -89,6 +90,7 @@ public class MER : Plugin<Config>
 		CustomHandlersManager.RegisterEventsHandler(AcionOnEventHandlers);
 		CustomHandlersManager.RegisterEventsHandler(PickupEventsHandler);
 		CustomHandlersManager.RegisterEventsHandler(InteractableEventsHandler);
+		InventoryExtensions.OnItemRemoved += ToolGunEventsHandler.OnItemRemoved;
 
 		_harmony = new Harmony($"michal78900.mapEditorReborn-{DateTime.Now.Ticks}");
 		_harmony.PatchAll();
@@ -136,6 +138,7 @@ public class MER : Plugin<Config>
 		CustomHandlersManager.UnregisterEventsHandler(AcionOnEventHandlers);
 		CustomHandlersManager.UnregisterEventsHandler(PickupEventsHandler);
 		CustomHandlersManager.UnregisterEventsHandler(InteractableEventsHandler);
+		InventoryExtensions.OnItemRemoved -= ToolGunEventsHandler.OnItemRemoved;
 
 		_harmony.UnpatchAll(_harmony.Id);
 		_mapFileSystemWatcher?.Dispose();
