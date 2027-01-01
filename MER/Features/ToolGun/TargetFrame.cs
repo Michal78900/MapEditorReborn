@@ -12,9 +12,9 @@ using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 namespace MER.Features.ToolGun;
 
 /// <summary>
-/// Shows a player where they aim with the tool gun: a dot in that place and a frame around the object to select or delete. Other players don't see it.
+/// A frame around the object that the player is about to select or delete with the tool gun. Other players don't see it.
 /// </summary>
-internal sealed class AimMarker(Player player)
+internal sealed class TargetFrame(Player player)
 {
 	/// <summary>
 	/// How often the object is measured again while the player aims at it. Schematics are measured only once, because it takes too long for the big ones.
@@ -27,17 +27,14 @@ internal sealed class AimMarker(Player player)
 	private const float MaxModelDistance = 15f;
 
 	// Values above 1 make the colors visible in dark rooms.
-	private static readonly Color CreateColor = new(0f, 5f, 0f);
 	private static readonly Color SelectColor = new(5f, 3.5f, 0f);
 	private static readonly Color DeleteColor = new(5f, 0f, 0f);
-	private static readonly Color NoModeColor = new(5f, 5f, 5f);
 
 	private static readonly Action<NetworkIdentity, NetworkConnectionToClient> AddObserver =
 		AccessTools.MethodDelegate<Action<NetworkIdentity, NetworkConnectionToClient>>(AccessTools.Method(typeof(NetworkIdentity), "AddObserver"));
 
 	private readonly PrimitiveObjectToy[] _edges = new PrimitiveObjectToy[12];
 
-	private PrimitiveObjectToy? _dot;
 	private PrimitiveObjectToy? _frame;
 
 	private Transform? _target;
@@ -52,55 +49,17 @@ internal sealed class AimMarker(Player player)
 	/// <param name="toolGun">The tool gun in the player's hand.</param>
 	public void Update(ToolGunItem? toolGun)
 	{
-		if (toolGun == null || !ToolGunHandler.Raycast(player, out RaycastHit hit))
+		if (toolGun is not ({ SelectMode: true } or { DeleteMode: true }) ||
+			!ToolGunHandler.Raycast(player, out RaycastHit hit) ||
+			!ToolGunHandler.TryGetMapObject(hit.transform, out MapEditorObject mapEditorObject) || mapEditorObject == null)
 		{
-			Hide(_dot);
-			Hide(_frame);
+			// Costs one change, no matter how many edges there are.
+			if (_frame != null)
+				_frame.transform.localScale = Vector3.zero;
+
 			return;
 		}
 
-		Color color = toolGun switch
-		{
-			{ CreateMode: true } => CreateColor,
-			{ SelectMode: true } => SelectColor,
-			{ DeleteMode: true } => DeleteColor,
-			_ => NoModeColor,
-		};
-
-		UpdateDot(hit, color);
-
-		if (toolGun is { SelectMode: true } or { DeleteMode: true } && ToolGunHandler.TryGetMapObject(hit.transform, out MapEditorObject mapEditorObject) && mapEditorObject != null)
-			UpdateFrame(hit, mapEditorObject, color);
-		else
-			Hide(_frame);
-	}
-
-	public void Destroy()
-	{
-		if (_dot != null)
-			NetworkServer.Destroy(_dot.gameObject);
-
-		if (_frame != null)
-			NetworkServer.Destroy(_frame.gameObject);
-	}
-
-	private void UpdateDot(RaycastHit hit, Color color)
-	{
-		if (_dot == null)
-		{
-			_dot = Create(PrimitiveToyType.Sphere, PrimitiveFlags.Visible);
-			_dot.transform.position = hit.point;
-			Spawn(_dot);
-		}
-
-		// Looks the same from every distance.
-		_dot.transform.position = hit.point;
-		_dot.transform.localScale = Vector3.one * Mathf.Max(hit.distance * 0.01f, 0.01f);
-		_dot.NetworkMaterialColor = color;
-	}
-
-	private void UpdateFrame(RaycastHit hit, MapEditorObject mapEditorObject, Color color)
-	{
 		if (_frame == null)
 			CreateFrame();
 
@@ -126,16 +85,23 @@ internal sealed class AimMarker(Player player)
 			SetFrameSize(_targetBounds, thickness);
 		}
 
+		Color color = toolGun.DeleteMode ? DeleteColor : SelectColor;
 		foreach (PrimitiveObjectToy edge in _edges)
 			edge.NetworkMaterialColor = color;
 	}
 
+	public void Destroy()
+	{
+		if (_frame != null)
+			NetworkServer.Destroy(_frame.gameObject);
+	}
+
 	private void CreateFrame()
 	{
-		_frame = Create(PrimitiveToyType.Cube, PrimitiveFlags.None);
+		_frame = Create(PrimitiveFlags.None);
 		for (int i = 0; i < _edges.Length; i++)
 		{
-			_edges[i] = Create(PrimitiveToyType.Cube, PrimitiveFlags.Visible);
+			_edges[i] = Create(PrimitiveFlags.Visible);
 			_edges[i].transform.SetParent(_frame.transform, false);
 		}
 
@@ -242,10 +208,10 @@ internal sealed class AimMarker(Player player)
 		bounds = added;
 	}
 
-	private static PrimitiveObjectToy Create(PrimitiveToyType type, PrimitiveFlags flags)
+	private static PrimitiveObjectToy Create(PrimitiveFlags flags)
 	{
 		PrimitiveObjectToy primitive = Object.Instantiate(PrefabManager.PrimitiveObject);
-		primitive.NetworkPrimitiveType = type;
+		primitive.NetworkPrimitiveType = PrimitiveToyType.Cube;
 		primitive.NetworkPrimitiveFlags = flags;
 		primitive.NetworkMovementSmoothing = 0;
 
@@ -260,12 +226,5 @@ internal sealed class AimMarker(Player player)
 		primitive.netIdentity.visible = Visibility.ForceHidden;
 		NetworkServer.Spawn(primitive.gameObject);
 		AddObserver(primitive.netIdentity, player.ReferenceHub.connectionToClient);
-	}
-
-	// Costs one change, no matter how many edges there are.
-	private static void Hide(PrimitiveObjectToy? primitive)
-	{
-		if (primitive != null)
-			primitive.transform.localScale = Vector3.zero;
 	}
 }
