@@ -54,6 +54,7 @@ public class ToolGunDisplay
 	private readonly Player _player;
 	private readonly DisplayCanvas _canvas = DisplayCanvas.Create();
 	private readonly HudElement _hud;
+	private readonly AimMarker _aimMarker;
 
 	// Location, in the top left corner.
 	private readonly HudText _room;
@@ -116,6 +117,7 @@ public class ToolGunDisplay
 	private ToolGunDisplay(Player player)
 	{
 		_player = player;
+		_aimMarker = new AimMarker(player);
 
 		// The canvas has no size on its own, so everything attached to the bottom would be above the screen.
 		Stretch(_canvas);
@@ -295,15 +297,21 @@ public class ToolGunDisplay
 			return;
 
 		Displays.Remove(player);
-		display._canvas.Destroy();
+		display.Destroy();
 	}
 
 	internal static void Clear()
 	{
 		foreach (ToolGunDisplay display in Displays.Values)
-			display._canvas.Destroy();
+			display.Destroy();
 
 		Displays.Clear();
+	}
+
+	private void Destroy()
+	{
+		_canvas.Destroy();
+		_aimMarker.Destroy();
 	}
 
 	private void OnConstructed(NetworkConnectionToClient connection) => _isConstructed = true;
@@ -326,6 +334,7 @@ public class ToolGunDisplay
 			// These would be choppy if they were updated less often.
 			UpdateWheel();
 			UpdateAxes();
+			_aimMarker.Update(_toolGun);
 		}
 		catch (Exception e)
 		{
