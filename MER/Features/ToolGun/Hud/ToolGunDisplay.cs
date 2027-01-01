@@ -232,7 +232,7 @@ public class ToolGunDisplay
 		for (int i = 0; i < _optionRows.Length; i++)
 			_optionRows[i] = new OptionRow(options, OptionNames[i]);
 
-		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, I or hold R for the next");
+		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, I for the next");
 
 		DisplayElement controls = AddPanel(tool);
 		controls.Position.Position = Position.Relative;
@@ -493,19 +493,18 @@ public class ToolGunDisplay
 		// Only the default keys, because the server doesn't know if players changed them.
 		_controlActions.Content.Set(_toolGun switch
 		{
-			{ CreateMode: true, SchematicList: not null } => "Place\nDelete mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
-			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type\nSchematics",
-			{ SelectMode: true } => "Select\nCreate mode\nEdit mode",
-			{ DeleteMode: true } => "Delete\nCreate mode\nEdit mode",
-			{ EditOption: EditOption.Move } => isGrabbing ? "Put down" : "Grab\nSelect mode\nDelete mode",
-			_ => "Select\nSelect mode\nDelete mode",
+			{ CreateMode: true, SchematicList: not null } => "Place\nEdit mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
+			{ CreateMode: true } => "Place\nEdit mode\nSelect mode\nPrevious type\nNext type\nSchematics",
+			{ SelectMode: true } => "Select\nCreate mode\nDelete mode",
+			{ DeleteMode: true } => "Delete\nEdit mode\nSelect mode",
+			{ EditOption: EditOption.Move } => isGrabbing ? "Put down" : "Grab\nCreate mode\nDelete mode",
+			_ => "Select\nCreate mode\nDelete mode",
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
 			{ CreateMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)\nReload (R)\nThrow item (T)\nInspect (I)",
-			{ SelectMode: true } => "Shoot (LMB)\nStop aiming (RMB)\nFlashlight (F)",
-			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)",
-			_ => isGrabbing ? "Shoot (LMB)" : "Shoot (LMB)\nFlashlight (F)\nStop aiming (RMB)",
+			{ EditMode: true } => isGrabbing ? "Shoot (LMB)" : "Shoot (LMB)\nFlashlight (F)\nAim (RMB)",
+			_ => "Shoot (LMB)\nStop aiming (RMB)\nFlashlight (F)",
 		});
 	}
 

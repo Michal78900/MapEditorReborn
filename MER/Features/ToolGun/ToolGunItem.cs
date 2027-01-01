@@ -199,14 +199,15 @@ public class ToolGunItem
 	}
 
 	public bool CreateMode => !IsGrabbing && Firearm.IsEmittingLight && !AdsModule.AdsTarget;
-	public bool DeleteMode => !IsGrabbing && !Firearm.IsEmittingLight && !AdsModule.AdsTarget;
+	public bool DeleteMode => !IsGrabbing && !Firearm.IsEmittingLight && AdsModule.AdsTarget;
 	public bool SelectMode => !IsGrabbing && Firearm.IsEmittingLight && AdsModule.AdsTarget;
-	public bool EditMode => IsGrabbing || (!Firearm.IsEmittingLight && AdsModule.AdsTarget);
 
-	// Players don't have to aim to keep the object.
+	// Without aiming, because the game doesn't let players inspect weapons while they're aiming.
+	public bool EditMode => IsGrabbing || (!Firearm.IsEmittingLight && !AdsModule.AdsTarget);
+
 	private bool IsGrabbing => ObjectGrabber.IsGrabbing(Player.Get(Firearm.Owner));
 
-	// Without it, a double click could put an object down and delete it.
+	// Without it, a double click could put an object down and grab or delete it right away.
 	private const float PutDownDelay = 0.5f;
 	private float _nextShot;
 
