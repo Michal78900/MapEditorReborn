@@ -24,6 +24,7 @@ internal static class ToolGunUI
 	public static readonly Color RedColor = new(0.92f, 0.42f, 0.40f);
 
 	private const int MaxValueLength = 64;
+	private const int MaxFlagsLength = 24;
 	private const int MaxMaps = 8;
 
 	private static readonly Dictionary<Type, ObjectLayout> Layouts = [];
@@ -79,6 +80,10 @@ internal static class ToolGunUI
 
 			case string text:
 				return Escape(text);
+
+			// The names are shorter here, so the number always fits.
+			case Enum flags when Attribute.IsDefined(flags.GetType(), typeof(FlagsAttribute)):
+				return $"{Escape(flags.ToString(), MaxFlagsLength)} ({flags:d})";
 
 			case ICollection collection:
 				return GetCollection(collection, out textColor);
@@ -149,10 +154,10 @@ internal static class ToolGunUI
 	/// <summary>
 	/// Makes text from users safe to display: in one line, not too long and without rich text tags.
 	/// </summary>
-	public static string Escape(string text)
+	public static string Escape(string text, int maxLength = MaxValueLength)
 	{
-		if (text.Length > MaxValueLength)
-			text = text.Substring(0, MaxValueLength) + "...";
+		if (text.Length > maxLength)
+			text = text.Substring(0, maxLength) + "...";
 
 		return $"<noparse>{text.Replace("\r", string.Empty).Replace('\n', ' ').Replace("</noparse>", string.Empty)}</noparse>";
 	}
