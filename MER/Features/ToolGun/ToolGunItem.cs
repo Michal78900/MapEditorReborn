@@ -128,6 +128,11 @@ public class ToolGunItem
 		ObjectGrabber.TryPutDown(Player.Get(Firearm.Owner));
 	}
 
+	/// <summary>
+	/// Goes back to moving objects, so the first shot in the EDIT mode always grabs.
+	/// </summary>
+	internal void ResetEditOption() => _editOption = EditOption.Move;
+
 	private static T GetNext<T>(T[] array, T current, int direction) => array[(Array.IndexOf(array, current) + direction + array.Length) % array.Length];
 
 	private void LoadSchematicList()

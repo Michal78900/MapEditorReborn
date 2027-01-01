@@ -89,6 +89,19 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			toolGun.ChooseNextEditOption();
 	}
 
+	// Aiming and turning the flashlight on are the two ways to leave the EDIT mode.
+	public override void OnPlayerAimedWeapon(PlayerAimedWeaponEventArgs ev)
+	{
+		if (ev.Aiming && ev.FirearmItem.IsToolGun(out ToolGunItem toolGun))
+			toolGun.ResetEditOption();
+	}
+
+	public override void OnPlayerToggledWeaponFlashlight(PlayerToggledWeaponFlashlightEventArgs ev)
+	{
+		if (ev.NewState && ev.FirearmItem.IsToolGun(out ToolGunItem toolGun))
+			toolGun.ResetEditOption();
+	}
+
 	/// <summary>
 	/// Called when an item leaves the inventory for any reason. Death or disarming drops items without calling <see cref="OnPlayerDroppingItem"/>.
 	/// </summary>
