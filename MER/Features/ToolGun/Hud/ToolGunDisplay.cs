@@ -449,14 +449,15 @@ public class ToolGunDisplay
 		if (_toolGun == null)
 			return;
 
+		bool isGrabbing = ObjectGrabber.IsGrabbing(_player);
 		(string mode, Color color, string hint) = _toolGun switch
 		{
 			{ CreateMode: true, SchematicList: { Length: 0 } } => ("CREATE", ToolGunUI.GreenColor, "There are no schematics"),
 			{ CreateMode: true, SchematicList: not null } => ("CREATE", ToolGunUI.GreenColor, "Choose a schematic"),
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
-			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
-			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
-			_ => ("GRAB", ToolGunUI.BlueColor, ObjectGrabber.IsGrabbing(_player) ? "Shoot to put the object down" : "Shoot an object to grab it"),
+			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, isGrabbing ? "Put the object down first" : "Shoot an object to select it"),
+			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, isGrabbing ? "Put the object down first" : "Shoot an object to delete it"),
+			_ => ("GRAB", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
 		};
 
 		_mode.Content.Set(mode);

@@ -194,8 +194,14 @@ public class ToolGunItem
 			return;
 		}
 
-		if (GrabMode && ObjectGrabber.TryPutDown(player))
+		// Other objects can't be selected or deleted until the grabbed one is put down.
+		if (ObjectGrabber.IsGrabbing(player))
+		{
+			if (GrabMode)
+				ObjectGrabber.TryPutDown(player);
+
 			return;
+		}
 
 		if (ToolGunHandler.TryGetMapObject(player, out MapEditorObject mapEditorObject) && DeleteMode)
 		{
