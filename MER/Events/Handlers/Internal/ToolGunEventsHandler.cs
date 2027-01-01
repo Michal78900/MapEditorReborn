@@ -62,6 +62,17 @@ public class ToolGunEventsHandler : CustomEventsHandler
 		toolGun.Scroll(-1);
 	}
 
+	// Players unload weapons by holding the reload key.
+	public override void OnPlayerUnloadingWeapon(PlayerUnloadingWeaponEventArgs ev)
+	{
+		if (!ev.Weapon.IsToolGun(out ToolGunItem toolGun))
+			return;
+
+		ev.IsAllowed = false;
+		if (toolGun.GrabMode)
+			toolGun.ChooseNextGrabOption();
+	}
+
 	public override void OnPlayerDroppingItem(PlayerDroppingItemEventArgs ev)
 	{
 		if (!ev.Item.IsToolGun(out ToolGunItem toolGun))

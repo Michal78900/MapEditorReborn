@@ -96,15 +96,42 @@ public class ToolGunItem
 	internal void ToggleSchematicList() => SelectedObjectToSpawn = SchematicList == null ? ToolGunObjectType.Schematic : _lastScrollableType;
 
 	/// <summary>
-	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed.
+	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed. In the GRAB mode it changes the object.
 	/// </summary>
 	/// <param name="direction">1 for the next one, -1 for the previous one.</param>
 	internal void Scroll(int direction)
 	{
-		if (SchematicList == null)
+		if (GrabMode)
+			ObjectGrabber.ChangeOption(Player.Get(Firearm.Owner), GrabOption, direction);
+		else if (SchematicList == null)
 			SelectedObjectToSpawn = GetNext(ScrollableTypes, SelectedObjectToSpawn, direction);
 		else if (SchematicList.Length > 0)
 			_schematicName = GetNext(SchematicList, _schematicName, direction);
+	}
+
+	private static readonly GrabOption[] GrabOptions = (GrabOption[])Enum.GetValues(typeof(GrabOption));
+
+	private GrabOption _grabOption;
+
+	/// <summary>
+	/// Gets what is changed in the GRAB mode. If the chosen option isn't available for the object, it's the next one.
+	/// </summary>
+	internal GrabOption GrabOption => GetAvailableOption(_grabOption);
+
+	internal void ChooseNextGrabOption() => _grabOption = GetAvailableOption(GetNext(GrabOptions, GrabOption, 1));
+
+	private GrabOption GetAvailableOption(GrabOption option)
+	{
+		Player player = Player.Get(Firearm.Owner);
+		for (int i = 0; i < GrabOptions.Length; i++)
+		{
+			if (ObjectGrabber.HasOption(player, option))
+				break;
+
+			option = GetNext(GrabOptions, option, 1);
+		}
+
+		return option;
 	}
 
 	private static T GetNext<T>(T[] array, T current, int direction) => array[(Array.IndexOf(array, current) + direction + array.Length) % array.Length];

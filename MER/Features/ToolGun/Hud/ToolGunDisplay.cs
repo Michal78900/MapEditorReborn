@@ -85,6 +85,9 @@ public class ToolGunDisplay
 	private readonly HudValue<int> _wheelSlide;
 	private readonly HudText[] _wheelTypes = new HudText[WheelOffsets.Length];
 	private readonly HudText _wheelIndex;
+	private readonly HudElement _options;
+	private readonly OptionRow _distanceOption;
+	private readonly OptionRow _rotationOption;
 	private readonly HudElement _controls;
 	private readonly HudText _controlKeys;
 	private readonly HudText _controlActions;
@@ -219,6 +222,13 @@ public class ToolGunDisplay
 			type.Size.Height = WheelRowHeight;
 			type.Display.Opacity = isSelected ? 1f : Math.Abs(WheelOffsets[i]) == 1 ? 0.55f : 0.25f;
 		}
+
+		DisplayElement options = toolPanel.AddElement();
+		options.Spacing.MarginTop = 4f;
+		_options = new HudElement(options);
+		_distanceOption = new OptionRow(options, "Distance");
+		_rotationOption = new OptionRow(options, "Rotate Y");
+		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, hold R for the next one");
 
 		DisplayElement controls = AddPanel(tool);
 		controls.Position.Position = Position.Relative;
@@ -415,11 +425,11 @@ public class ToolGunDisplay
 		_vectorRows[1].Shown.Set(layout.HasRotation);
 		_vectorRows[2].Shown.Set(layout.HasScale);
 
-		// The position of a grabbed object is saved after it's put down.
-		bool isGrabbed = ObjectGrabber.IsGrabbing(_player, _selectedObject);
+		// The position and rotation of a grabbed object are saved after it's put down.
+		bool isGrabbed = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed) && grabbed.Object == _selectedObject;
 		_objectGrabbed.Shown.Set(isGrabbed);
 		SetVector(_vectors[0], isGrabbed ? _selectedObject.Room.GetRelativePosition(_selectedObject.transform.position) : serializableObject.Position, "F3");
-		SetVector(_vectors[1], serializableObject.Rotation, "F1");
+		SetVector(_vectors[1], isGrabbed ? grabbed.Rotation : serializableObject.Rotation, "F1");
 		SetVector(_vectors[2], serializableObject.Scale, "F3");
 
 		int count = 0;
@@ -468,6 +478,7 @@ public class ToolGunDisplay
 
 		_wheel.Shown.Set(_toolGun is { CreateMode: true, SchematicList: not { Length: 0 } });
 		_wheelIndex.Shown.Set(_toolGun.CreateMode);
+		UpdateOptions(_toolGun);
 
 		bool showControls = Time.time < _controlsEnd;
 		_controls.Shown.Set(showControls);
@@ -490,6 +501,26 @@ public class ToolGunDisplay
 			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)",
 			_ => "Shoot (LMB)\nFlashlight (F)\nStop aiming (RMB)",
 		});
+	}
+
+	private void UpdateOptions(ToolGunItem toolGun)
+	{
+		GrabOption selected = toolGun.GrabOption;
+		bool isShown = toolGun.GrabMode && ObjectGrabber.HasOption(_player, selected);
+		_options.Shown.Set(isShown);
+		if (!isShown)
+			return;
+
+		bool isGrabbing = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed);
+		if (isGrabbing)
+			_distanceOption.Set($"{ToolGunUI.GetNumber(grabbed.Distance, "F1")} m", selected == GrabOption.Distance);
+		else
+			_distanceOption.Hide();
+
+		if (ObjectGrabber.HasOption(_player, GrabOption.RotateY))
+			_rotationOption.Set($"{ToolGunUI.GetNumber(isGrabbing ? grabbed.Rotation.y : _selectedObject!.Base.Rotation.y, "0.#")}°", selected == GrabOption.RotateY);
+		else
+			_rotationOption.Hide();
 	}
 
 	private void UpdateTarget(RaycastHit? hit)
