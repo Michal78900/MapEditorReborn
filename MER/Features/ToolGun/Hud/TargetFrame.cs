@@ -83,7 +83,7 @@ internal sealed class TargetFrame(Player player)
 			SetFrameSize(_targetBounds, thickness);
 		}
 
-		Color color = toolGun.DeleteMode ? DeleteColor : toolGun.GrabMode ? GrabColor : SelectColor;
+		Color color = toolGun.DeleteMode ? DeleteColor : toolGun is { EditMode: true, EditOption: EditOption.Move } ? GrabColor : SelectColor;
 		foreach (PrimitiveObjectToy edge in _edges)
 			edge.NetworkMaterialColor = color;
 	}

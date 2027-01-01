@@ -46,8 +46,8 @@ public class ToolGunDisplay
 
 	private static readonly string[] TypeNames = ToolGunItem.ScrollableTypes.Select(x => x.ToString()).ToArray();
 
-	// In the same order as in GrabOption.
-	private static readonly string[] OptionNames = ["Distance", "Rotate Y", "Rotate X", "Rotate Z", "Scale"];
+	// In the same order as in EditOption.
+	private static readonly string[] OptionNames = ["Move", "Rotate Y", "Rotate X", "Rotate Z", "Scale"];
 
 	// The names around the selected one.
 	private static readonly int[] WheelOffsets = [-2, -1, 0, 1, 2];
@@ -429,12 +429,12 @@ public class ToolGunDisplay
 		_vectorRows[1].Shown.Set(layout.HasRotation);
 		_vectorRows[2].Shown.Set(layout.HasScale);
 
-		// The position, rotation and scale of a grabbed object are saved after it's put down.
+		// The position of a grabbed object is saved after it's put down.
 		bool isGrabbed = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed) && grabbed.Object == _selectedObject;
 		_objectGrabbed.Shown.Set(isGrabbed);
 		SetVector(_vectors[0], isGrabbed ? _selectedObject.Room.GetRelativePosition(_selectedObject.transform.position) : serializableObject.Position, "F3");
-		SetVector(_vectors[1], isGrabbed ? grabbed.Rotation : serializableObject.Rotation, "F1");
-		SetVector(_vectors[2], isGrabbed ? grabbed.Scale : serializableObject.Scale, "F3");
+		SetVector(_vectors[1], serializableObject.Rotation, "F1");
+		SetVector(_vectors[2], serializableObject.Scale, "F3");
 
 		int count = 0;
 		foreach (PropertyInfo property in layout.Properties)
@@ -471,7 +471,8 @@ public class ToolGunDisplay
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
 			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
 			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
-			_ => ("GRAB", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
+			{ EditOption: EditOption.Move } => ("EDIT", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
+			_ => ("EDIT", ToolGunUI.BlueColor, "Shoot an object to select it"),
 		};
 
 		_mode.Content.Set(mode);
@@ -494,9 +495,10 @@ public class ToolGunDisplay
 		{
 			{ CreateMode: true, SchematicList: not null } => "Place\nDelete mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
 			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type\nSchematics",
-			{ SelectMode: true } => "Select\nCreate mode\nGrab mode",
-			{ DeleteMode: true } => "Delete\nCreate mode\nGrab mode",
-			_ => isGrabbing ? "Put down" : "Grab\nSelect mode\nDelete mode",
+			{ SelectMode: true } => "Select\nCreate mode\nEdit mode",
+			{ DeleteMode: true } => "Delete\nCreate mode\nEdit mode",
+			{ EditOption: EditOption.Move } => isGrabbing ? "Put down" : "Grab\nSelect mode\nDelete mode",
+			_ => "Select\nSelect mode\nDelete mode",
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
@@ -509,35 +511,33 @@ public class ToolGunDisplay
 
 	private void UpdateOptions(ToolGunItem toolGun)
 	{
-		GrabOption selected = toolGun.GrabOption;
-		bool isShown = toolGun.GrabMode && ObjectGrabber.HasOption(_player, selected);
-		_options.Shown.Set(isShown);
-		if (!isShown)
+		_options.Shown.Set(toolGun.EditMode);
+		if (!toolGun.EditMode)
 			return;
 
-		bool isGrabbing = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed);
-		Vector3 rotation = isGrabbing ? grabbed.Rotation : _selectedObject!.Base.Rotation;
-		Vector3 scale = isGrabbing ? grabbed.Scale : _selectedObject!.Base.Scale;
-
 		for (int i = 0; i < _optionRows.Length; i++)
-		{
-			GrabOption option = (GrabOption)i;
-			if (!ObjectGrabber.HasOption(_player, option))
-			{
-				_optionRows[i].Hide();
-				continue;
-			}
+			_optionRows[i].Set(GetOptionValue((EditOption)i), (EditOption)i == toolGun.EditOption);
+	}
 
-			string value = option switch
-			{
-				GrabOption.Distance => $"{ToolGunUI.GetNumber(grabbed.Distance, "F1")} m",
-				GrabOption.RotateY => $"{ToolGunUI.GetNumber(rotation.y, "0.#")}°",
-				GrabOption.RotateX => $"{ToolGunUI.GetNumber(rotation.x, "0.#")}°",
-				GrabOption.RotateZ => $"{ToolGunUI.GetNumber(rotation.z, "0.#")}°",
-				_ => ToolGunUI.GetScale(scale),
-			};
-			_optionRows[i].Set(value, option == selected);
-		}
+	private string GetOptionValue(EditOption option)
+	{
+		if (option == EditOption.Move)
+			return ObjectGrabber.TryGet(_player, out GrabbedObject grabbed) ? $"{ToolGunUI.GetNumber(grabbed.Distance, "F1")} m" : "";
+
+		if (_selectedObject == null)
+			return "";
+
+		if (!ObjectEditor.CanChange(_selectedObject, option))
+			return "-";
+
+		SerializableObject serializableObject = _selectedObject.Base;
+		return option switch
+		{
+			EditOption.RotateY => $"{ToolGunUI.GetNumber(serializableObject.Rotation.y, "0.#")}°",
+			EditOption.RotateX => $"{ToolGunUI.GetNumber(serializableObject.Rotation.x, "0.#")}°",
+			EditOption.RotateZ => $"{ToolGunUI.GetNumber(serializableObject.Rotation.z, "0.#")}°",
+			_ => ToolGunUI.GetScale(serializableObject.Scale),
+		};
 	}
 
 	private void UpdateTarget(RaycastHit? hit)
@@ -577,9 +577,9 @@ public class ToolGunDisplay
 
 		(string action, Color color) = _toolGun switch
 		{
-			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor),
 			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor),
-			_ => ("GRAB", ToolGunUI.BlueColor),
+			{ EditMode: true, EditOption: EditOption.Move } => ("GRAB", ToolGunUI.BlueColor),
+			_ => ("SELECT", ToolGunUI.YellowColor),
 		};
 		_targetAction.Content.Set(action);
 		_targetAction.Color.Set(color);

@@ -1,11 +1,11 @@
 namespace MER.Features.ToolGun;
 
 /// <summary>
-/// What the tool gun changes in the GRAB mode.
+/// What the tool gun changes in the EDIT mode.
 /// </summary>
-internal enum GrabOption
+internal enum EditOption
 {
-	Distance,
+	Move,
 	RotateY,
 	RotateX,
 	RotateZ,

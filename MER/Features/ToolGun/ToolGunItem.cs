@@ -97,42 +97,35 @@ public class ToolGunItem
 	internal void ToggleSchematicList() => SelectedObjectToSpawn = SchematicList == null ? ToolGunObjectType.Schematic : _lastScrollableType;
 
 	/// <summary>
-	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed. In the GRAB mode it changes the object.
+	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed. In the EDIT mode it changes the object.
 	/// </summary>
 	/// <param name="direction">1 for the next one, -1 for the previous one.</param>
 	internal void Scroll(int direction)
 	{
-		if (GrabMode)
-			ObjectGrabber.ChangeOption(Player.Get(Firearm.Owner), GrabOption, direction);
+		if (EditMode)
+			ObjectEditor.Change(Player.Get(Firearm.Owner), EditOption, direction);
 		else if (SchematicList == null)
 			SelectedObjectToSpawn = GetNext(ScrollableTypes, SelectedObjectToSpawn, direction);
 		else if (SchematicList.Length > 0)
 			_schematicName = GetNext(SchematicList, _schematicName, direction);
 	}
 
-	private static readonly GrabOption[] GrabOptions = (GrabOption[])Enum.GetValues(typeof(GrabOption));
+	private static readonly EditOption[] EditOptions = (EditOption[])Enum.GetValues(typeof(EditOption));
 
-	private GrabOption _grabOption;
+	private EditOption _editOption;
 
 	/// <summary>
-	/// Gets what is changed in the GRAB mode. If the chosen option isn't available for the object, it's the next one.
+	/// Gets what is changed in the EDIT mode.
 	/// </summary>
-	internal GrabOption GrabOption => GetAvailableOption(_grabOption);
+	internal EditOption EditOption => IsGrabbing ? EditOption.Move : _editOption;
 
-	internal void ChooseNextGrabOption() => _grabOption = GetAvailableOption(GetNext(GrabOptions, GrabOption, 1));
-
-	private GrabOption GetAvailableOption(GrabOption option)
+	/// <summary>
+	/// Chooses what to change next. A grabbed object is put down, so the player can look at it from any side.
+	/// </summary>
+	internal void ChooseNextEditOption()
 	{
-		Player player = Player.Get(Firearm.Owner);
-		for (int i = 0; i < GrabOptions.Length; i++)
-		{
-			if (ObjectGrabber.HasOption(player, option))
-				break;
-
-			option = GetNext(GrabOptions, option, 1);
-		}
-
-		return option;
+		_editOption = GetNext(EditOptions, EditOption, 1);
+		ObjectGrabber.TryPutDown(Player.Get(Firearm.Owner));
 	}
 
 	private static T GetNext<T>(T[] array, T current, int direction) => array[(Array.IndexOf(array, current) + direction + array.Length) % array.Length];
@@ -208,7 +201,7 @@ public class ToolGunItem
 	public bool CreateMode => !IsGrabbing && Firearm.IsEmittingLight && !AdsModule.AdsTarget;
 	public bool DeleteMode => !IsGrabbing && !Firearm.IsEmittingLight && !AdsModule.AdsTarget;
 	public bool SelectMode => !IsGrabbing && Firearm.IsEmittingLight && AdsModule.AdsTarget;
-	public bool GrabMode => IsGrabbing || (!Firearm.IsEmittingLight && AdsModule.AdsTarget);
+	public bool EditMode => IsGrabbing || (!Firearm.IsEmittingLight && AdsModule.AdsTarget);
 
 	// Players don't have to aim to keep the object.
 	private bool IsGrabbing => ObjectGrabber.IsGrabbing(Player.Get(Firearm.Owner));
@@ -247,10 +240,11 @@ public class ToolGunItem
 		if (SelectMode)
 			ToolGunHandler.SelectObject(player, mapEditorObject);
 
-		if (GrabMode && mapEditorObject != null)
+		if (EditMode && mapEditorObject != null)
 		{
 			ToolGunHandler.SelectObject(player, mapEditorObject);
-			ObjectGrabber.Grab(player, mapEditorObject);
+			if (EditOption == EditOption.Move)
+				ObjectGrabber.Grab(player, mapEditorObject);
 		}
 	}
 

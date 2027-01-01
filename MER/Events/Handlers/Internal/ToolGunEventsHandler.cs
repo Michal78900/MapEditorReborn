@@ -69,8 +69,8 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			return;
 
 		ev.IsAllowed = false;
-		if (toolGun.GrabMode)
-			toolGun.ChooseNextGrabOption();
+		if (toolGun.EditMode)
+			toolGun.ChooseNextEditOption();
 	}
 
 	public override void OnPlayerDroppingItem(PlayerDroppingItemEventArgs ev)
@@ -90,8 +90,8 @@ public class ToolGunEventsHandler : CustomEventsHandler
 		ev.IsAllowed = false;
 		if (toolGun.CreateMode)
 			toolGun.ToggleSchematicList();
-		else if (toolGun.GrabMode)
-			toolGun.ChooseNextGrabOption();
+		else if (toolGun.EditMode)
+			toolGun.ChooseNextEditOption();
 	}
 
 	/// <summary>
