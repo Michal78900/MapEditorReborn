@@ -471,8 +471,8 @@ public class ToolGunDisplay
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
 			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
 			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
-			{ EditOption: EditOption.Move } => ("EDIT", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
-			_ => ("EDIT", ToolGunUI.BlueColor, "Shoot an object to select it"),
+			{ EditOption: EditOption.Move } => ("EDIT: MOVE", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
+			_ => ($"EDIT: {OptionNames[(int)_toolGun.EditOption].ToUpperInvariant()}", ToolGunUI.BlueColor, "Shoot an object to select it"),
 		};
 
 		_mode.Content.Set(mode);
