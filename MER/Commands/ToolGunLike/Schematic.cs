@@ -53,7 +53,7 @@ public class Schematic : ICommand
 		{
 			StringBuilder sb = StringBuilderPool.Shared.Rent();
 			sb.AppendLine();
-			sb.Append("Usage: mp schematic (name)");
+			sb.Append("Usage: mp schematic (name or a part of it)");
 			sb.AppendLine();
 			sb.AppendLine();
 			sb.Append("<color=orange><b>List of schematics:</b></color>");
@@ -74,8 +74,20 @@ public class Schematic : ICommand
 		string? schematicName = schematicNames.FirstOrDefault(x => x.Equals(argument, StringComparison.OrdinalIgnoreCase));
 		if (schematicName is null)
 		{
-			response = "There is no schematic with this name! Use mp schematic to list them.";
-			return false;
+			string[] matches = schematicNames.Where(x => x.IndexOf(argument, StringComparison.OrdinalIgnoreCase) != -1).ToArray();
+			if (matches.Length == 0)
+			{
+				response = "There is no schematic with this name! Use mp schematic to list them.";
+				return false;
+			}
+
+			if (matches.Length > 1)
+			{
+				response = $"More than one schematic matches this name: {string.Join(", ", matches)}";
+				return false;
+			}
+
+			schematicName = matches[0];
 		}
 
 		toolGun.SchematicName = schematicName;
