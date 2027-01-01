@@ -9,6 +9,7 @@ using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.Serializable.Lockers;
 using MER.Features.Serializable.Schematics;
+using UnityEngine;
 
 namespace MER.Features.ToolGun;
 
@@ -212,8 +213,15 @@ public class ToolGunItem
 	// Players don't have to aim to keep the object.
 	private bool IsGrabbing => ObjectGrabber.IsGrabbing(Player.Get(Firearm.Owner));
 
+	// Without it, a double click could put an object down and delete it.
+	private const float PutDownDelay = 0.5f;
+	private float _nextShot;
+
 	public void Shot(Player player)
 	{
+		if (Time.time < _nextShot)
+			return;
+
 		if (CreateMode)
 		{
 			if (SelectedObjectToSpawn != ToolGunObjectType.Schematic)
@@ -225,7 +233,10 @@ public class ToolGunItem
 		}
 
 		if (ObjectGrabber.TryPutDown(player))
+		{
+			_nextShot = Time.time + PutDownDelay;
 			return;
+		}
 
 		if (ToolGunHandler.TryGetMapObject(player, out MapEditorObject mapEditorObject) && DeleteMode)
 		{
