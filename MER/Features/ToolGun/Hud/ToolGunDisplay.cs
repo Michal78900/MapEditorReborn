@@ -277,7 +277,7 @@ public class ToolGunDisplay
 	{
 		foreach (Player player in Player.List)
 		{
-			if (player.IsHost || player.IsDummy)
+			if (!player.IsPlayer)
 				continue;
 
 			if (!Displays.TryGetValue(player, out ToolGunDisplay display))
