@@ -180,6 +180,7 @@ public class ToolGunItem
 	public bool CreateMode => Firearm.IsEmittingLight && !AdsModule.AdsTarget;
 	public bool DeleteMode => !Firearm.IsEmittingLight && !AdsModule.AdsTarget;
 	public bool SelectMode => Firearm.IsEmittingLight && AdsModule.AdsTarget;
+	public bool GrabMode => !Firearm.IsEmittingLight && AdsModule.AdsTarget;
 
 	public void Shot(Player player)
 	{
@@ -193,6 +194,9 @@ public class ToolGunItem
 			return;
 		}
 
+		if (GrabMode && ObjectGrabber.TryPutDown(player))
+			return;
+
 		if (ToolGunHandler.TryGetMapObject(player, out MapEditorObject mapEditorObject) && DeleteMode)
 		{
 			ToolGunHandler.DeleteObject(mapEditorObject);
@@ -201,6 +205,12 @@ public class ToolGunItem
 
 		if (SelectMode)
 			ToolGunHandler.SelectObject(player, mapEditorObject);
+
+		if (GrabMode && mapEditorObject != null)
+		{
+			ToolGunHandler.SelectObject(player, mapEditorObject);
+			ObjectGrabber.Grab(player, mapEditorObject);
+		}
 	}
 
 	private ToolGunItem(Firearm firearm)

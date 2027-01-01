@@ -20,6 +20,7 @@ internal static class ToolGunUI
 	public static readonly Color FaintColor = new(0.93f, 0.94f, 0.95f, 0.55f);
 	public static readonly Color GreenColor = new(0.45f, 0.80f, 0.52f);
 	public static readonly Color YellowColor = new(0.95f, 0.78f, 0.35f);
+	public static readonly Color BlueColor = new(0.45f, 0.70f, 1f);
 	public static readonly Color RedColor = new(0.92f, 0.42f, 0.40f);
 
 	private const int MaxValueLength = 64;

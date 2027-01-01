@@ -28,6 +28,7 @@ internal sealed class TargetFrame(Player player)
 	// Values above 1 make the colors visible in dark rooms.
 	private static readonly Color SelectColor = new(5f, 3.5f, 0f);
 	private static readonly Color DeleteColor = new(5f, 0f, 0f);
+	private static readonly Color GrabColor = new(0f, 1.5f, 5f);
 
 	private static readonly Action<NetworkIdentity, NetworkConnectionToClient> AddObserver =
 		AccessTools.MethodDelegate<Action<NetworkIdentity, NetworkConnectionToClient>>(AccessTools.Method(typeof(NetworkIdentity), "AddObserver"));
@@ -50,7 +51,7 @@ internal sealed class TargetFrame(Player player)
 	/// <param name="distance">The distance from the player.</param>
 	public void Update(ToolGunItem? toolGun, Transform? target, float distance)
 	{
-		if (toolGun is not ({ SelectMode: true } or { DeleteMode: true }) || target == null)
+		if (toolGun is null or { CreateMode: true } || target == null)
 		{
 			// Costs one change, no matter how many edges there are.
 			if (_frame != null)
@@ -82,7 +83,7 @@ internal sealed class TargetFrame(Player player)
 			SetFrameSize(_targetBounds, thickness);
 		}
 
-		Color color = toolGun.DeleteMode ? DeleteColor : SelectColor;
+		Color color = toolGun.DeleteMode ? DeleteColor : toolGun.GrabMode ? GrabColor : SelectColor;
 		foreach (PrimitiveObjectToy edge in _edges)
 			edge.NetworkMaterialColor = color;
 	}

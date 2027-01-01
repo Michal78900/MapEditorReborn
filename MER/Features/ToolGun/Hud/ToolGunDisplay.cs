@@ -151,7 +151,7 @@ public class ToolGunDisplay
 		DisplayElement map = AddRow(selected);
 		_objectMap = AddText(map, TextSize, grow: true);
 		_objectUnsaved = AddText(map, TextSize, color: ToolGunUI.YellowColor, content: "unsaved");
-		_objectGrabbed = AddText(selected, TextSize, color: ToolGunUI.GreenColor, content: "<b>GRABBED</b>  <alpha=#8C>mp pos grab to put it down<alpha=#FF>");
+		_objectGrabbed = AddText(selected, TextSize, color: ToolGunUI.BlueColor, content: "<b>GRABBED</b>  <alpha=#8C>mp pos grab to put it down<alpha=#FF>");
 
 		AddLine(selected);
 		HudText[] header = new HudText[3];
@@ -456,7 +456,7 @@ public class ToolGunDisplay
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
 			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
 			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
-			_ => ("NO MODE", ToolGunUI.FaintColor, "Turn on the flashlight to select"),
+			_ => ("GRAB", ToolGunUI.BlueColor, ObjectGrabber.IsGrabbing(_player) ? "Shoot to put the object down" : "Shoot an object to grab it"),
 		};
 
 		_mode.Content.Set(mode);
@@ -478,16 +478,16 @@ public class ToolGunDisplay
 		{
 			{ CreateMode: true, SchematicList: not null } => "Place\nDelete mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
 			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type\nSchematics",
-			{ SelectMode: true } => "Select\nCreate mode",
-			{ DeleteMode: true } => "Delete\nCreate mode",
-			_ => "Select mode\nDelete mode",
+			{ SelectMode: true } => "Select\nCreate mode\nGrab mode",
+			{ DeleteMode: true } => "Delete\nCreate mode\nGrab mode",
+			_ => "Grab or put down\nSelect mode\nDelete mode",
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
 			{ CreateMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)\nReload (R)\nThrow item (T)\nInspect (I)",
-			{ SelectMode: true } => "Shoot (LMB)\nStop aiming (RMB)",
-			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)",
-			_ => "Flashlight (F)\nStop aiming (RMB)",
+			{ SelectMode: true } => "Shoot (LMB)\nStop aiming (RMB)\nFlashlight (F)",
+			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)",
+			_ => "Shoot (LMB)\nFlashlight (F)\nStop aiming (RMB)",
 		});
 	}
 
@@ -495,7 +495,8 @@ public class ToolGunDisplay
 	{
 		_aimedObject = null;
 		_aimedTarget = null;
-		if (_toolGun is { SelectMode: true } or { DeleteMode: true } && ToolGunHandler.TryGetMapObject(_player, out MapEditorObject aimedObject, out Transform aimedTarget, out _aimedDistance))
+		bool canAim = _toolGun is { CreateMode: false } && !(_toolGun.GrabMode && ObjectGrabber.IsGrabbing(_player));
+		if (canAim && ToolGunHandler.TryGetMapObject(_player, out MapEditorObject aimedObject, out Transform aimedTarget, out _aimedDistance))
 		{
 			_aimedObject = aimedObject;
 			_aimedTarget = aimedTarget;
@@ -518,9 +519,14 @@ public class ToolGunDisplay
 			return;
 		}
 
-		bool isDeleting = _toolGun!.DeleteMode;
-		_targetAction.Content.Set(isDeleting ? "DELETE" : "SELECT");
-		_targetAction.Color.Set(isDeleting ? ToolGunUI.RedColor : ToolGunUI.YellowColor);
+		(string action, Color color) = _toolGun switch
+		{
+			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor),
+			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor),
+			_ => ("GRAB", ToolGunUI.BlueColor),
+		};
+		_targetAction.Content.Set(action);
+		_targetAction.Color.Set(color);
 		_targetName.Content.Set(ToolGunUI.Escape(_aimedObject!.DisplayName));
 		_targetMap.Content.Set($"{MapUtils.GetColoredString(_aimedObject.Id)} <alpha=#8C>in<alpha=#FF> {MapUtils.GetColoredMapName(_aimedObject.MapName)}");
 	}
