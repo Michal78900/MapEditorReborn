@@ -1,7 +1,6 @@
 using AdminToys;
 using HarmonyLib;
 using LabApi.Features.Wrappers;
-using MER.Features.Extensions;
 using MER.Features.Objects;
 using Mirror;
 using NorthwoodLib.Pools;
@@ -37,7 +36,7 @@ internal sealed class TargetFrame(Player player)
 
 	private PrimitiveObjectToy? _frame;
 
-	private Transform? _target;
+	private Transform? _measuredTarget;
 	private Vector3 _targetScale;
 	private Bounds _targetBounds;
 	private float _nextMeasure;
@@ -47,11 +46,11 @@ internal sealed class TargetFrame(Player player)
 	/// It should be called every frame.
 	/// </summary>
 	/// <param name="toolGun">The tool gun in the player's hand.</param>
-	public void Update(ToolGunItem? toolGun)
+	/// <param name="target">The object or indicator the player is aiming at.</param>
+	/// <param name="distance">The distance from the player.</param>
+	public void Update(ToolGunItem? toolGun, Transform? target, float distance)
 	{
-		if (toolGun is not ({ SelectMode: true } or { DeleteMode: true }) ||
-			!ToolGunHandler.Raycast(player, out RaycastHit hit) ||
-			!ToolGunHandler.TryGetMapObject(hit.transform, out MapEditorObject mapEditorObject) || mapEditorObject == null)
+		if (toolGun is not ({ SelectMode: true } or { DeleteMode: true }) || target == null)
 		{
 			// Costs one change, no matter how many edges there are.
 			if (_frame != null)
@@ -63,17 +62,15 @@ internal sealed class TargetFrame(Player player)
 		if (_frame == null)
 			CreateFrame();
 
-		// Objects without a model are selected by their indicators.
-		Transform target = hit.transform.TryGetComponentInParent(out IndicatorObject indicator) ? indicator.transform : mapEditorObject.transform;
 		_frame!.transform.SetPositionAndRotation(target.position, target.rotation);
 		_frame.transform.localScale = Vector3.one;
 
 		// Thicker edges stay visible from far away.
-		float thickness = Mathf.Min(Mathf.Ceil(hit.distance / 4f), 4f) * 0.015f;
-		bool isMeasured = target == _target && target.lossyScale == _targetScale && Time.time < _nextMeasure;
+		float thickness = Mathf.Min(Mathf.Ceil(distance / 4f), 4f) * 0.015f;
+		bool isMeasured = target == _measuredTarget && target.lossyScale == _targetScale && Time.time < _nextMeasure;
 		if (!isMeasured)
 		{
-			_target = target;
+			_measuredTarget = target;
 			_targetScale = target.lossyScale;
 			_targetBounds = GetBounds(target);
 			_nextMeasure = target.TryGetComponent(out SchematicObject _) ? float.PositiveInfinity : Time.time + MeasureInterval;
@@ -109,7 +106,7 @@ internal sealed class TargetFrame(Player player)
 		foreach (PrimitiveObjectToy edge in _edges)
 			Spawn(edge);
 
-		_target = null;
+		_measuredTarget = null;
 	}
 
 	private void SetFrameSize(Bounds bounds, float thickness)

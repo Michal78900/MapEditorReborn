@@ -6,6 +6,7 @@ using MER.Features.Serializable.Schematics;
 using MER.Features.ToolGun;
 using NorthwoodLib.Pools;
 using UnityEngine;
+using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
 namespace MER.Features.Objects;
 
@@ -25,6 +26,10 @@ public class MapEditorObject : MonoBehaviour
 	internal string DisplayName => Base is SerializableSchematic schematic ? schematic.SchematicName : Base.GetType().Name.Replace("Serializable", string.Empty);
 
 	public MapSchematic Map => MapUtils.LoadedMaps[MapName];
+
+	internal PrimitiveObjectToy[] Primitives => _primitives ??= GetComponentsInChildren<PrimitiveObjectToy>();
+
+	private PrimitiveObjectToy[]? _primitives;
 
 	public MapEditorObject Init(SerializableObject serializableObject, string mapName, string id, Room room)
 	{

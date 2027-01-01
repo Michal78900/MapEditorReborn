@@ -111,6 +111,11 @@ public class ToolGunDisplay
 	private float _controlsEnd;
 	private MapEditorObject? _selectedObject;
 
+	// What the player is about to select or delete.
+	private MapEditorObject? _aimedObject;
+	private Transform? _aimedTarget;
+	private float _aimedDistance;
+
 	// Types of objects or schematics.
 	private string[]? _shownNames;
 	private int _shownIndex;
@@ -335,7 +340,7 @@ public class ToolGunDisplay
 			// These would be choppy if they were updated less often.
 			UpdateWheel();
 			UpdateAxes();
-			_targetFrame.Update(_toolGun);
+			_targetFrame.Update(_toolGun, _aimedTarget, _aimedDistance);
 		}
 		catch (Exception e)
 		{
@@ -343,6 +348,7 @@ public class ToolGunDisplay
 			_nextUpdate = Time.time + ErrorDelay;
 			_toolGun = null;
 			_selectedObject = null;
+			_aimedTarget = null;
 			_hud.Shown.Set(false);
 			_error.Shown.Set(true);
 		}
@@ -485,18 +491,20 @@ public class ToolGunDisplay
 
 	private void UpdateTarget(RaycastHit? hit)
 	{
-		MapEditorObject? mapEditorObject = null;
-		bool isCreating = _toolGun is { CreateMode: true };
-		bool isShown = _toolGun != null && hit != null;
+		_aimedObject = null;
+		_aimedTarget = null;
+		if (_toolGun is { SelectMode: true } or { DeleteMode: true } && ToolGunHandler.TryGetMapObject(_player, out MapEditorObject aimedObject, out Transform aimedTarget, out _aimedDistance))
+		{
+			_aimedObject = aimedObject;
+			_aimedTarget = aimedTarget;
+		}
 
-		if (isShown && !isCreating)
-			isShown = _toolGun is { SelectMode: true } or { DeleteMode: true } && ToolGunHandler.TryGetMapObject(hit!.Value.transform, out mapEditorObject) && mapEditorObject != null;
-
-		_target.Shown.Set(isShown);
-		if (!isShown)
+		bool isCreating = _toolGun is { CreateMode: true } && hit != null;
+		_target.Shown.Set(isCreating || _aimedObject != null);
+		if (!isCreating && _aimedObject == null)
 			return;
 
-		_targetDistance.Content.Set($"{ToolGunUI.GetNumber(hit!.Value.distance, "F1")} m");
+		_targetDistance.Content.Set($"{ToolGunUI.GetNumber(isCreating ? hit!.Value.distance : _aimedDistance, "F1")} m");
 		_targetMap.Shown.Set(!isCreating);
 
 		if (isCreating)
@@ -511,8 +519,8 @@ public class ToolGunDisplay
 		bool isDeleting = _toolGun!.DeleteMode;
 		_targetAction.Content.Set(isDeleting ? "DELETE" : "SELECT");
 		_targetAction.Color.Set(isDeleting ? ToolGunUI.RedColor : ToolGunUI.YellowColor);
-		_targetName.Content.Set(ToolGunUI.Escape(mapEditorObject!.DisplayName));
-		_targetMap.Content.Set($"{MapUtils.GetColoredString(mapEditorObject!.Id)} <alpha=#8C>in<alpha=#FF> {MapUtils.GetColoredMapName(mapEditorObject.MapName)}");
+		_targetName.Content.Set(ToolGunUI.Escape(_aimedObject!.DisplayName));
+		_targetMap.Content.Set($"{MapUtils.GetColoredString(_aimedObject.Id)} <alpha=#8C>in<alpha=#FF> {MapUtils.GetColoredMapName(_aimedObject.MapName)}");
 	}
 
 	private void UpdateWheel()

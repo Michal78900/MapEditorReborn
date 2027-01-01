@@ -107,13 +107,36 @@ public static class ToolGunHandler
 			map.DestroyObject(mapEditorObject.Id);
 	}
 
-	public static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject)
+	public static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject) => TryGetMapObject(player, out mapEditorObject, out _, out _);
+
+	/// <summary>
+	/// Gets the object the player is aiming at, also one without collisions.
+	/// </summary>
+	/// <param name="player">The player.</param>
+	/// <param name="mapEditorObject">The object.</param>
+	/// <param name="target">What the player sees: the object or its indicator.</param>
+	/// <param name="distance">The distance from the player.</param>
+	internal static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject, out Transform target, out float distance)
 	{
+		Ray ray = new(player.Camera.position, player.Camera.forward);
+		bool isHit = Raycast(ray.origin, ray.direction, out RaycastHit hit);
+		distance = isHit ? hit.distance : MaxDistance;
+
+		MapEditorObject? withoutCollisions = PrimitiveRaycast.GetClosest(ray, ref distance);
+		if (withoutCollisions != null)
+		{
+			mapEditorObject = withoutCollisions;
+			target = withoutCollisions.transform;
+			return true;
+		}
+
+		target = null!;
 		mapEditorObject = null!;
-		if (!Raycast(player, out RaycastHit hit))
+		if (!isHit || !TryGetMapObject(hit.transform, out mapEditorObject) || mapEditorObject == null)
 			return false;
 
-		return TryGetMapObject(hit.transform, out mapEditorObject);
+		target = hit.transform.TryGetComponentInParent(out IndicatorObject indicator) ? indicator.transform : mapEditorObject.transform;
+		return true;
 	}
 
 	public static bool TryGetMapObject(Transform transform, out MapEditorObject mapEditorObject)
@@ -215,7 +238,9 @@ public static class ToolGunHandler
 
 	public static bool Raycast(Player player, out RaycastHit hit) => Raycast(player.Camera.position, player.Camera.forward, out hit);
 
-	public static bool Raycast(Vector3 origin, Vector3 direction, out RaycastHit hit) => Physics.Raycast(origin, direction, out hit, 100f, ToolGunMask.Mask);
+	public static bool Raycast(Vector3 origin, Vector3 direction, out RaycastHit hit) => Physics.Raycast(origin, direction, out hit, MaxDistance, ToolGunMask.Mask);
+
+	private const float MaxDistance = 100f;
 
 	private static readonly CachedLayerMask ToolGunMask = new("Default", "Door", "CCTV");
 
