@@ -465,8 +465,8 @@ public class ToolGunDisplay
 			{ CreateMode: true, SchematicList: { Length: 0 } } => ("CREATE", ToolGunUI.GreenColor, "There are no schematics"),
 			{ CreateMode: true, SchematicList: not null } => ("CREATE", ToolGunUI.GreenColor, "Choose a schematic"),
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
-			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, isGrabbing ? "Put the object down first" : "Shoot an object to select it"),
-			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, isGrabbing ? "Put the object down first" : "Shoot an object to delete it"),
+			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
+			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
 			_ => ("GRAB", ToolGunUI.BlueColor, isGrabbing ? "Shoot to put the object down" : "Shoot an object to grab it"),
 		};
 
@@ -492,14 +492,14 @@ public class ToolGunDisplay
 			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type\nSchematics",
 			{ SelectMode: true } => "Select\nCreate mode\nGrab mode",
 			{ DeleteMode: true } => "Delete\nCreate mode\nGrab mode",
-			_ => "Grab or put down\nSelect mode\nDelete mode",
+			_ => isGrabbing ? "Put down" : "Grab\nSelect mode\nDelete mode",
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
 			{ CreateMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)\nReload (R)\nThrow item (T)\nInspect (I)",
 			{ SelectMode: true } => "Shoot (LMB)\nStop aiming (RMB)\nFlashlight (F)",
 			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)",
-			_ => "Shoot (LMB)\nFlashlight (F)\nStop aiming (RMB)",
+			_ => isGrabbing ? "Shoot (LMB)" : "Shoot (LMB)\nFlashlight (F)\nStop aiming (RMB)",
 		});
 	}
 

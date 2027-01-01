@@ -204,10 +204,13 @@ public class ToolGunItem
 		return false;
 	}
 
-	public bool CreateMode => Firearm.IsEmittingLight && !AdsModule.AdsTarget;
-	public bool DeleteMode => !Firearm.IsEmittingLight && !AdsModule.AdsTarget;
-	public bool SelectMode => Firearm.IsEmittingLight && AdsModule.AdsTarget;
-	public bool GrabMode => !Firearm.IsEmittingLight && AdsModule.AdsTarget;
+	public bool CreateMode => !IsGrabbing && Firearm.IsEmittingLight && !AdsModule.AdsTarget;
+	public bool DeleteMode => !IsGrabbing && !Firearm.IsEmittingLight && !AdsModule.AdsTarget;
+	public bool SelectMode => !IsGrabbing && Firearm.IsEmittingLight && AdsModule.AdsTarget;
+	public bool GrabMode => IsGrabbing || (!Firearm.IsEmittingLight && AdsModule.AdsTarget);
+
+	// Players don't have to aim to keep the object.
+	private bool IsGrabbing => ObjectGrabber.IsGrabbing(Player.Get(Firearm.Owner));
 
 	public void Shot(Player player)
 	{
@@ -221,14 +224,8 @@ public class ToolGunItem
 			return;
 		}
 
-		// Other objects can't be selected or deleted until the grabbed one is put down.
-		if (ObjectGrabber.IsGrabbing(player))
-		{
-			if (GrabMode)
-				ObjectGrabber.TryPutDown(player);
-
+		if (ObjectGrabber.TryPutDown(player))
 			return;
-		}
 
 		if (ToolGunHandler.TryGetMapObject(player, out MapEditorObject mapEditorObject) && DeleteMode)
 		{
