@@ -36,29 +36,38 @@ public class ToolGunItem
 		{ ToolGunObjectType.Speaker, typeof(SerializableSpeaker) },
 	};
 
-	private ToolGunObjectType _selectedObjectToSpawn;
+	/// <summary>
+	/// The types players scroll through. Schematics have their own list.
+	/// </summary>
+	internal static readonly ToolGunObjectType[] ScrollableTypes = Enum.GetValues(typeof(ToolGunObjectType)).Cast<ToolGunObjectType>().Where(x => x != ToolGunObjectType.Schematic).ToArray();
+
+	private ToolGunObjectType _selectedObjectToSpawn = ScrollableTypes[0];
+
+	/// <summary>
+	/// Gets or sets the type of objects to create. <see cref="ToolGunObjectType.Schematic"/> opens the list of schematics.
+	/// </summary>
 	public ToolGunObjectType SelectedObjectToSpawn
 	{
 		get => _selectedObjectToSpawn;
 		set
 		{
-			if (value != ToolGunObjectType.Schematic)
-				SchematicList = null;
+			if (!TypesDictionary.ContainsKey(value))
+				value = value < 0 ? ScrollableTypes.Last() : ScrollableTypes[0];
 
 			_selectedObjectToSpawn = value;
-			if (TypesDictionary.Count <= (int)_selectedObjectToSpawn)
+			if (value != ToolGunObjectType.Schematic)
 			{
-				_selectedObjectToSpawn = 0;
-				return;
+				_lastScrollableType = value;
+				SchematicList = null;
 			}
-
-			if (_selectedObjectToSpawn < 0)
+			else if (SchematicList == null)
 			{
-				_selectedObjectToSpawn = (ToolGunObjectType)(TypesDictionary.Count - 1);
-				return;
+				LoadSchematicList();
 			}
 		}
 	}
+
+	private ToolGunObjectType _lastScrollableType = ScrollableTypes[0];
 
 	/// <summary>
 	/// Gets or sets the name of the schematic to create, or <see langword="null"/> if none was chosen.
@@ -69,8 +78,8 @@ public class ToolGunItem
 		set
 		{
 			_schematicName = value;
-			if (SchematicList != null && !SchematicList.Contains(value))
-				SchematicList = null;
+			if (value != null && SchematicList != null && !SchematicList.Contains(value))
+				LoadSchematicList();
 		}
 	}
 
@@ -82,29 +91,9 @@ public class ToolGunItem
 	internal string[]? SchematicList { get; private set; }
 
 	/// <summary>
-	/// Opens the list of schematics or goes back to types of objects.
+	/// Opens the list of schematics or goes back to the last type of objects.
 	/// </summary>
-	internal void ToggleSchematicList(Player player)
-	{
-		if (SchematicList != null)
-		{
-			SchematicList = null;
-			return;
-		}
-
-		SelectedObjectToSpawn = ToolGunObjectType.Schematic;
-
-		// Recently used schematics are first.
-		string[] names = MapUtils.GetAvailableSchematicNames();
-		SchematicList = ToolGunHandler.GetRecentSchematics(player)
-			.Where(x => names.Contains(x))
-			.Concat(names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
-			.Distinct()
-			.ToArray();
-
-		if (!SchematicList.Contains(_schematicName))
-			_schematicName = SchematicList.FirstOrDefault();
-	}
+	internal void ToggleSchematicList() => SelectedObjectToSpawn = SchematicList == null ? ToolGunObjectType.Schematic : _lastScrollableType;
 
 	/// <summary>
 	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed.
@@ -113,9 +102,25 @@ public class ToolGunItem
 	internal void Scroll(int direction)
 	{
 		if (SchematicList == null)
-			SelectedObjectToSpawn += direction;
+			SelectedObjectToSpawn = GetNext(ScrollableTypes, SelectedObjectToSpawn, direction);
 		else if (SchematicList.Length > 0)
-			_schematicName = SchematicList[(Array.IndexOf(SchematicList, _schematicName) + direction + SchematicList.Length) % SchematicList.Length];
+			_schematicName = GetNext(SchematicList, _schematicName, direction);
+	}
+
+	private static T GetNext<T>(T[] array, T current, int direction) => array[(Array.IndexOf(array, current) + direction + array.Length) % array.Length];
+
+	private void LoadSchematicList()
+	{
+		// Recently used schematics are first.
+		string[] names = MapUtils.GetAvailableSchematicNames();
+		SchematicList = ToolGunHandler.GetRecentSchematics(Player.Get(Firearm.Owner))
+			.Where(x => names.Contains(x))
+			.Concat(names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+			.Distinct()
+			.ToArray();
+
+		if (!SchematicList.Contains(_schematicName))
+			_schematicName = SchematicList.FirstOrDefault();
 	}
 
 	public static bool TryAdd(Player player)

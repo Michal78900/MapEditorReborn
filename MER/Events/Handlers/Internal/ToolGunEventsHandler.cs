@@ -77,7 +77,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 
 		ev.IsAllowed = false;
 		if (toolGun.CreateMode)
-			toolGun.ToggleSchematicList(ev.Player);
+			toolGun.ToggleSchematicList();
 	}
 
 	/// <summary>

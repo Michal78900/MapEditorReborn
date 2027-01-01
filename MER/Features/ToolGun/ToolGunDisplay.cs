@@ -48,7 +48,7 @@ public class ToolGunDisplay
 	private static readonly string[] AxisNames = ["X", "Y", "Z"];
 	private static readonly Vector3[] AxisDirections = [Vector3.right, Vector3.up, Vector3.forward];
 
-	private static readonly string[] TypeNames = Enum.GetNames(typeof(ToolGunObjectType));
+	private static readonly string[] TypeNames = ToolGunItem.ScrollableTypes.Select(x => x.ToString()).ToArray();
 
 	// The names around the selected one.
 	private static readonly int[] WheelOffsets = [-2, -1, 0, 1, 2];
@@ -88,7 +88,6 @@ public class ToolGunDisplay
 	private readonly HudValue<int> _wheelSlide;
 	private readonly HudText[] _wheelTypes = new HudText[WheelOffsets.Length];
 	private readonly HudText _wheelIndex;
-	private readonly HudText _schematicName;
 	private readonly HudElement _controls;
 	private readonly HudText _controlKeys;
 	private readonly HudText _controlActions;
@@ -217,8 +216,6 @@ public class ToolGunDisplay
 			type.Size.Height = WheelRowHeight;
 			type.Display.Opacity = isSelected ? 1f : Math.Abs(WheelOffsets[i]) == 1 ? 0.55f : 0.25f;
 		}
-
-		_schematicName = AddText(toolPanel, TextSize, color: ToolGunUI.YellowColor);
 
 		DisplayElement controls = AddPanel(tool);
 		controls.Position.Position = Position.Relative;
@@ -463,11 +460,6 @@ public class ToolGunDisplay
 		_wheel.Shown.Set(_toolGun is { CreateMode: true, SchematicList: not { Length: 0 } });
 		_wheelIndex.Shown.Set(_toolGun.CreateMode);
 
-		bool isSchematic = _toolGun is { CreateMode: true, SelectedObjectToSpawn: ToolGunObjectType.Schematic, SchematicList: null };
-		_schematicName.Shown.Set(isSchematic);
-		if (isSchematic)
-			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Inspect the gun (I) to choose");
-
 		bool showControls = Time.time < _controlsEnd;
 		_controls.Shown.Set(showControls);
 		if (!showControls)
@@ -530,7 +522,7 @@ public class ToolGunDisplay
 
 		string[] names = _toolGun.SchematicList ?? TypeNames;
 		int count = names.Length;
-		int index = _toolGun.SchematicList == null ? (int)_toolGun.SelectedObjectToSpawn : Array.IndexOf(names, _toolGun.SchematicName);
+		int index = _toolGun.SchematicList == null ? Array.IndexOf(ToolGunItem.ScrollableTypes, _toolGun.SelectedObjectToSpawn) : Array.IndexOf(names, _toolGun.SchematicName);
 
 		if (_shownNames != names || _shownIndex != index)
 		{
