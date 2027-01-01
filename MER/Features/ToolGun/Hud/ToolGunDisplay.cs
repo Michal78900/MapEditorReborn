@@ -228,7 +228,7 @@ public class ToolGunDisplay
 		_options = new HudElement(options);
 		_distanceOption = new OptionRow(options, "Distance");
 		_rotationOption = new OptionRow(options, "Rotate Y");
-		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, hold R for the next one");
+		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, I or hold R for the next");
 
 		DisplayElement controls = AddPanel(tool);
 		controls.Position.Position = Position.Relative;

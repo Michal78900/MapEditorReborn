@@ -62,7 +62,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 		toolGun.Scroll(-1);
 	}
 
-	// Players unload weapons by holding the reload key.
+	// Players unload weapons by holding the reload key. Unlike inspecting, it also works while aiming.
 	public override void OnPlayerUnloadingWeapon(PlayerUnloadingWeaponEventArgs ev)
 	{
 		if (!ev.Weapon.IsToolGun(out ToolGunItem toolGun))
@@ -90,6 +90,8 @@ public class ToolGunEventsHandler : CustomEventsHandler
 		ev.IsAllowed = false;
 		if (toolGun.CreateMode)
 			toolGun.ToggleSchematicList();
+		else if (toolGun.GrabMode)
+			toolGun.ChooseNextGrabOption();
 	}
 
 	/// <summary>
