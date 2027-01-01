@@ -23,7 +23,7 @@ internal sealed class OptionRow
 		_name.Content.Set(name);
 		nameText.Flex.Grow = 1f;
 
-		_value = ToolGunDisplay.StyleText(row.AddText(), ToolGunDisplay.TextSize, FontType.RobotoMonoRegular, align: TextAnchor.MiddleRight);
+		_value = ToolGunDisplay.StyleText(row.AddText(), ToolGunDisplay.TextSize, FontType.RobotoMonoRegular, align: TextAnchor.MiddleRight, fitsText: true);
 	}
 
 	public void Hide() => _row.Shown.Set(false);

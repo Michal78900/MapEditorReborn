@@ -151,11 +151,11 @@ public class ToolGunDisplay
 
 		DisplayElement title = AddRow(selected);
 		_objectName = AddText(title, TitleSize, FontType.RobotoBold, grow: true);
-		_objectId = AddText(title, TextSize, FontType.RobotoMonoRegular);
+		_objectId = AddText(title, TextSize, FontType.RobotoMonoRegular, fitsText: true);
 
 		DisplayElement map = AddRow(selected);
 		_objectMap = AddText(map, TextSize, grow: true);
-		_objectUnsaved = AddText(map, TextSize, color: ToolGunUI.YellowColor, content: "unsaved");
+		_objectUnsaved = AddText(map, TextSize, color: ToolGunUI.YellowColor, content: "unsaved", fitsText: true);
 		_objectGrabbed = AddText(selected, TextSize, color: ToolGunUI.BlueColor, content: "<b>GRABBED</b>  <alpha=#8C>mp pos grab to put it down<alpha=#FF>");
 
 		AddLine(selected);
@@ -182,8 +182,9 @@ public class ToolGunDisplay
 		maps.Position.Top = Length.Percent(3f);
 		maps.Size.MinWidth = 150f;
 		maps.Size.MaxWidth = PanelWidth;
+		maps.Display.Overflow = Overflow.Hidden;
 		AddText(maps, SmallTextSize, color: ToolGunUI.FaintColor, align: TextAnchor.MiddleRight, content: "Loaded maps");
-		_maps = AddText(maps, TextSize, align: TextAnchor.MiddleRight);
+		_maps = AddText(maps, TextSize, align: TextAnchor.MiddleRight, fitsText: true);
 
 		DisplayElement tool = hud.AddElement();
 		tool.Position.Position = Position.Absolute;
@@ -205,7 +206,7 @@ public class ToolGunDisplay
 
 		DisplayElement modeRow = AddRow(toolPanel);
 		_mode = AddText(modeRow, TitleSize, FontType.RobotoBold, grow: true);
-		_wheelIndex = AddText(modeRow, TextSize, FontType.RobotoMonoRegular, ToolGunUI.FaintColor);
+		_wheelIndex = AddText(modeRow, TextSize, FontType.RobotoMonoRegular, ToolGunUI.FaintColor, fitsText: true);
 		_modeHint = AddText(toolPanel, TextSize, color: ToolGunUI.FaintColor);
 
 		DisplayElement wheel = toolPanel.AddElement();
@@ -239,7 +240,7 @@ public class ToolGunDisplay
 		_controls = new HudElement(controls);
 		DisplayElement controlsRow = AddRow(controls);
 		_controlActions = AddText(controlsRow, SmallTextSize, grow: true);
-		_controlKeys = AddText(controlsRow, SmallTextSize, color: ToolGunUI.FaintColor, align: TextAnchor.MiddleRight);
+		_controlKeys = AddText(controlsRow, SmallTextSize, color: ToolGunUI.FaintColor, align: TextAnchor.MiddleRight, fitsText: true);
 
 		DisplayElement center = hud.AddElement();
 		center.Position.Position = Position.Absolute;
@@ -260,16 +261,16 @@ public class ToolGunDisplay
 		targetPanel.Position.Position = Position.Relative;
 		targetPanel.Align.AlignItems = Align.Center;
 		DisplayElement targetRow = AddRow(targetPanel);
-		_targetAction = AddText(targetRow, TextSize, FontType.RobotoBold);
-		_targetName = AddText(targetRow, TextSize);
-		_targetDistance = AddText(targetRow, TextSize, FontType.RobotoMonoRegular, ToolGunUI.FaintColor);
+		_targetAction = AddText(targetRow, TextSize, FontType.RobotoBold, fitsText: true);
+		_targetName = AddText(targetRow, TextSize, fitsText: true);
+		_targetDistance = AddText(targetRow, TextSize, FontType.RobotoMonoRegular, ToolGunUI.FaintColor, fitsText: true);
 		foreach (IDisplayElement text in targetRow.Children)
 		{
 			text.Spacing.MarginLeft = 4f;
 			text.Spacing.MarginRight = 4f;
 		}
 
-		_targetMap = AddText(targetPanel, SmallTextSize, align: TextAnchor.MiddleCenter);
+		_targetMap = AddText(targetPanel, SmallTextSize, align: TextAnchor.MiddleCenter, fitsText: true);
 
 		DisplayElement error = _canvas.AddElement();
 		error.Position.Position = Position.Absolute;
@@ -699,7 +700,7 @@ public class ToolGunDisplay
 		return row;
 	}
 
-	private static HudText AddText(DisplayElement parent, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, bool grow = false, string? content = null)
+	private static HudText AddText(DisplayElement parent, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, bool grow = false, string? content = null, bool fitsText = false)
 	{
 		DisplayText text = parent.AddText();
 		if (grow)
@@ -708,21 +709,29 @@ public class ToolGunDisplay
 			text.Flex.Basis = 0f;
 		}
 
-		HudText hudText = StyleText(text, size, font, color, align);
+		HudText hudText = StyleText(text, size, font, color, align, fitsText: fitsText);
 		if (content != null)
 			hudText.Content.Set(content);
 
 		return hudText;
 	}
 
-	internal static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, float margin = 2f)
+	/// <param name="fitsText">Whether the element is as wide as its text. Rounding to pixels can make it a bit too narrow, so it must not cut the text, e.g. "PLA..." instead of "PLACE".</param>
+	internal static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, float margin = 2f, bool fitsText = false)
 	{
 		text.Text.Font = font;
 		text.Text.FontSize = size;
 		text.Text.Align = align;
 		text.Text.Wrap = WhiteSpace.NoWrap;
-		text.Text.Overflow = TextOverflow.Ellipsis;
-		text.Display.Overflow = Overflow.Hidden;
+		if (fitsText)
+		{
+			text.Flex.Shrink = 0f;
+		}
+		else
+		{
+			text.Text.Overflow = TextOverflow.Ellipsis;
+			text.Display.Overflow = Overflow.Hidden;
+		}
 
 		// By default, the game adds uneven spacing around texts.
 		text.Spacing.MarginTop = margin;

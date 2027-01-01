@@ -21,8 +21,7 @@ internal sealed class PropertyRow
 		Row = new HudElement(row);
 
 		DisplayText name = row.AddText();
-		_name = ToolGunDisplay.StyleText(name, ToolGunDisplay.TextSize, color: ToolGunUI.FaintColor);
-		name.Flex.Shrink = 0f;
+		_name = ToolGunDisplay.StyleText(name, ToolGunDisplay.TextSize, color: ToolGunUI.FaintColor, fitsText: true);
 		name.Spacing.MarginRight = 12f;
 
 		DisplayText value = row.AddText();
