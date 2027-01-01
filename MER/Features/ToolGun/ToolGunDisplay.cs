@@ -466,14 +466,14 @@ public class ToolGunDisplay
 		bool isSchematic = _toolGun is { CreateMode: true, SelectedObjectToSpawn: ToolGunObjectType.Schematic, SchematicList: null };
 		_schematicName.Shown.Set(isSchematic);
 		if (isSchematic)
-			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Inspect the gun to choose");
+			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Inspect the gun (I) to choose");
 
 		bool showControls = Time.time < _controlsEnd;
 		_controls.Shown.Set(showControls);
 		if (!showControls)
 			return;
 
-		// Names of actions instead of keys, because players can change their keys.
+		// Only the default keys, because the server doesn't know if players changed them.
 		_controlActions.Content.Set(_toolGun switch
 		{
 			{ CreateMode: true, SchematicList: not null } => "Place\nDelete mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
@@ -484,10 +484,10 @@ public class ToolGunDisplay
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
-			{ CreateMode: true } => "Shoot\nFlashlight\nAim\nReload\nDrop item\nInspect item",
-			{ SelectMode: true } => "Shoot\nStop aiming",
-			{ DeleteMode: true } => "Shoot\nFlashlight",
-			_ => "Flashlight\nStop aiming",
+			{ CreateMode: true } => "Shoot (LMB)\nFlashlight (F)\nAim (RMB)\nReload (R)\nThrow item (T)\nInspect (I)",
+			{ SelectMode: true } => "Shoot (LMB)\nStop aiming (RMB)",
+			{ DeleteMode: true } => "Shoot (LMB)\nFlashlight (F)",
+			_ => "Flashlight (F)\nStop aiming (RMB)",
 		});
 	}
 
