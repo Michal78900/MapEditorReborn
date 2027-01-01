@@ -18,6 +18,7 @@ internal static class ObjectGrabber
 	private const float MinDistance = 0.5f;
 	private const float DistanceStep = 0.5f;
 	private const float RotationStep = 15f;
+	private const float ScaleStep = 1.1f;
 
 	private static readonly Dictionary<Player, GrabbedObject> GrabbedObjects = [];
 
@@ -59,7 +60,11 @@ internal static class ObjectGrabber
 			return isGrabbing;
 
 		MapEditorObject? mapEditorObject = isGrabbing ? grabbed.Object : ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject selected) ? selected : null;
-		return mapEditorObject != null && ToolGunUI.GetLayout(mapEditorObject.Base.GetType()).HasRotation;
+		if (mapEditorObject == null)
+			return false;
+
+		ObjectLayout layout = ToolGunUI.GetLayout(mapEditorObject.Base.GetType());
+		return option == GrabOption.Scale ? layout.HasScale : layout.HasRotation;
 	}
 
 	/// <summary>
@@ -80,30 +85,48 @@ internal static class ObjectGrabber
 			return;
 		}
 
+		float scale = direction > 0 ? ScaleStep : 1f / ScaleStep;
 		if (isGrabbing)
 		{
-			grabbed.Rotation = Rotate(grabbed.Rotation, direction);
+			if (option == GrabOption.Scale)
+			{
+				grabbed.Scale *= scale;
+				grabbed.Object.transform.localScale *= scale;
+				return;
+			}
+
+			grabbed.Rotation = Rotate(grabbed.Rotation, option, direction);
 			grabbed.Object.transform.rotation = grabbed.Object.Room.GetAbsoluteRotation(grabbed.Rotation);
 			return;
 		}
 
 		MapEditorObject selected = ToolGunHandler.PlayerSelectedObjectDict[player];
+		if (option == GrabOption.Scale)
+		{
+			Vector3 oldScale = selected.Base.Scale;
+			selected.Base.Scale *= scale;
+			selected.UpdateObjectAndCopies(player, nameof(selected.Base.Scale), oldScale, selected.Base.Scale);
+			return;
+		}
+
 		Vector3 oldRotation = selected.Base.Rotation;
-		selected.Base.Rotation = Rotate(oldRotation, direction);
+		selected.Base.Rotation = Rotate(oldRotation, option, direction);
 		selected.UpdateObjectAndCopies(player, nameof(selected.Base.Rotation), oldRotation, selected.Base.Rotation);
 	}
 
-	private static Vector3 Rotate(Vector3 rotation, int direction)
+	private static Vector3 Rotate(Vector3 rotation, GrabOption option, int direction) => option switch
 	{
-		rotation.y = Mathf.Repeat(rotation.y + direction * RotationStep, 360f);
-		return rotation;
-	}
+		GrabOption.RotateX => RoomRotation.AroundX(rotation, direction * RotationStep),
+		GrabOption.RotateZ => RoomRotation.AroundZ(rotation, direction * RotationStep),
+		_ => RoomRotation.AroundY(rotation, direction * RotationStep),
+	};
 
 	private static IEnumerator<float> GrabbingCoroutine(Player player, GrabbedObject grabbed)
 	{
 		MapEditorObject mapEditorObject = grabbed.Object;
 		Vector3 previousPosition = player.Camera.position + (player.Camera.forward * grabbed.Distance);
 		Vector3 previousRotation = grabbed.Rotation;
+		Vector3 previousScale = grabbed.Scale;
 
 		while (true)
 		{
@@ -115,11 +138,12 @@ internal static class ObjectGrabber
 			Vector3 position = player.Camera.position + (player.Camera.forward * grabbed.Distance);
 			mapEditorObject.transform.position = position;
 
-			if (position == previousPosition && grabbed.Rotation == previousRotation)
+			if (position == previousPosition && grabbed.Rotation == previousRotation && grabbed.Scale == previousScale)
 				continue;
 
 			previousPosition = position;
 			previousRotation = grabbed.Rotation;
+			previousScale = grabbed.Scale;
 			if (mapEditorObject.Base is SerializableDoor _)
 			{
 				NetworkServer.UnSpawn(mapEditorObject.gameObject);
@@ -139,11 +163,17 @@ internal static class ObjectGrabber
 
 		Vector3 oldPosition = mapEditorObject.Base.Position;
 		Vector3 oldRotation = mapEditorObject.Base.Rotation;
+		Vector3 oldScale = mapEditorObject.Base.Scale;
 		mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
 		mapEditorObject.Base.Rotation = grabbed.Rotation;
+		mapEditorObject.Base.Scale = grabbed.Scale;
+		mapEditorObject.transform.localScale = grabbed.OriginalModelScale;
 		mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
 
 		if (grabbed.Rotation != oldRotation)
 			MapObject.OnEdited(new(mapEditorObject, player, nameof(mapEditorObject.Base.Rotation), oldRotation, grabbed.Rotation));
+
+		if (grabbed.Scale != oldScale)
+			MapObject.OnEdited(new(mapEditorObject, player, nameof(mapEditorObject.Base.Scale), oldScale, grabbed.Scale));
 	}
 }

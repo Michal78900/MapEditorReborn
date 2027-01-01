@@ -7,4 +7,7 @@ internal enum GrabOption
 {
 	Distance,
 	RotateY,
+	RotateX,
+	RotateZ,
+	Scale,
 }

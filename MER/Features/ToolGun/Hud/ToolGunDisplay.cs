@@ -46,6 +46,9 @@ public class ToolGunDisplay
 
 	private static readonly string[] TypeNames = ToolGunItem.ScrollableTypes.Select(x => x.ToString()).ToArray();
 
+	// In the same order as in GrabOption.
+	private static readonly string[] OptionNames = ["Distance", "Rotate Y", "Rotate X", "Rotate Z", "Scale"];
+
 	// The names around the selected one.
 	private static readonly int[] WheelOffsets = [-2, -1, 0, 1, 2];
 
@@ -86,8 +89,7 @@ public class ToolGunDisplay
 	private readonly HudText[] _wheelTypes = new HudText[WheelOffsets.Length];
 	private readonly HudText _wheelIndex;
 	private readonly HudElement _options;
-	private readonly OptionRow _distanceOption;
-	private readonly OptionRow _rotationOption;
+	private readonly OptionRow[] _optionRows = new OptionRow[OptionNames.Length];
 	private readonly HudElement _controls;
 	private readonly HudText _controlKeys;
 	private readonly HudText _controlActions;
@@ -226,8 +228,9 @@ public class ToolGunDisplay
 		DisplayElement options = toolPanel.AddElement();
 		options.Spacing.MarginTop = 4f;
 		_options = new HudElement(options);
-		_distanceOption = new OptionRow(options, "Distance");
-		_rotationOption = new OptionRow(options, "Rotate Y");
+		for (int i = 0; i < _optionRows.Length; i++)
+			_optionRows[i] = new OptionRow(options, OptionNames[i]);
+
 		AddText(options, SmallTextSize, color: ToolGunUI.FaintColor, content: "R / T to change, I or hold R for the next");
 
 		DisplayElement controls = AddPanel(tool);
@@ -425,12 +428,12 @@ public class ToolGunDisplay
 		_vectorRows[1].Shown.Set(layout.HasRotation);
 		_vectorRows[2].Shown.Set(layout.HasScale);
 
-		// The position and rotation of a grabbed object are saved after it's put down.
+		// The position, rotation and scale of a grabbed object are saved after it's put down.
 		bool isGrabbed = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed) && grabbed.Object == _selectedObject;
 		_objectGrabbed.Shown.Set(isGrabbed);
 		SetVector(_vectors[0], isGrabbed ? _selectedObject.Room.GetRelativePosition(_selectedObject.transform.position) : serializableObject.Position, "F3");
 		SetVector(_vectors[1], isGrabbed ? grabbed.Rotation : serializableObject.Rotation, "F1");
-		SetVector(_vectors[2], serializableObject.Scale, "F3");
+		SetVector(_vectors[2], isGrabbed ? grabbed.Scale : serializableObject.Scale, "F3");
 
 		int count = 0;
 		foreach (PropertyInfo property in layout.Properties)
@@ -512,15 +515,28 @@ public class ToolGunDisplay
 			return;
 
 		bool isGrabbing = ObjectGrabber.TryGet(_player, out GrabbedObject grabbed);
-		if (isGrabbing)
-			_distanceOption.Set($"{ToolGunUI.GetNumber(grabbed.Distance, "F1")} m", selected == GrabOption.Distance);
-		else
-			_distanceOption.Hide();
+		Vector3 rotation = isGrabbing ? grabbed.Rotation : _selectedObject!.Base.Rotation;
+		Vector3 scale = isGrabbing ? grabbed.Scale : _selectedObject!.Base.Scale;
 
-		if (ObjectGrabber.HasOption(_player, GrabOption.RotateY))
-			_rotationOption.Set($"{ToolGunUI.GetNumber(isGrabbing ? grabbed.Rotation.y : _selectedObject!.Base.Rotation.y, "0.#")}°", selected == GrabOption.RotateY);
-		else
-			_rotationOption.Hide();
+		for (int i = 0; i < _optionRows.Length; i++)
+		{
+			GrabOption option = (GrabOption)i;
+			if (!ObjectGrabber.HasOption(_player, option))
+			{
+				_optionRows[i].Hide();
+				continue;
+			}
+
+			string value = option switch
+			{
+				GrabOption.Distance => $"{ToolGunUI.GetNumber(grabbed.Distance, "F1")} m",
+				GrabOption.RotateY => $"{ToolGunUI.GetNumber(rotation.y, "0.#")}°",
+				GrabOption.RotateX => $"{ToolGunUI.GetNumber(rotation.x, "0.#")}°",
+				GrabOption.RotateZ => $"{ToolGunUI.GetNumber(rotation.z, "0.#")}°",
+				_ => ToolGunUI.GetScale(scale),
+			};
+			_optionRows[i].Set(value, option == selected);
+		}
 	}
 
 	private void UpdateTarget(RaycastHit? hit)

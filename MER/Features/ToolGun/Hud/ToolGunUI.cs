@@ -133,6 +133,17 @@ internal static class ToolGunUI
 		return count > 1 ? $"{room.GetRoomStringId()}  <alpha=#8C>{room.GetRoomIndex() + 1} of {count}<alpha=#FF>" : room.GetRoomStringId();
 	}
 
+	/// <summary>
+	/// Gets a scale as text, with one number if it's the same on every axis.
+	/// </summary>
+	public static string GetScale(Vector3 scale)
+	{
+		string x = GetNumber(scale.x, "0.##");
+		string y = GetNumber(scale.y, "0.##");
+		string z = GetNumber(scale.z, "0.##");
+		return x == y && y == z ? x : $"{x} {y} {z}";
+	}
+
 	public static string GetNumber(float number, string format) => number.ToString(format, CultureInfo.InvariantCulture);
 
 	/// <summary>
