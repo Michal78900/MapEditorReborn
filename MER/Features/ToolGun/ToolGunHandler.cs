@@ -19,6 +19,13 @@ public static class ToolGunHandler
 	/// </summary>
 	internal static readonly Dictionary<Player, List<string>> RecentObjectIds = [];
 
+	private const int MaxRecentSchematics = 5;
+
+	/// <summary>
+	/// The names of schematics each player created, from the newest. The key is the user ID, so they stay after the end of the round.
+	/// </summary>
+	private static readonly Dictionary<string, List<string>> RecentSchematics = [];
+
 	public static void CreateObject(Player player, ToolGunObjectType objectType, string schematicName = "")
 	{
 		if (!Raycast(player, out RaycastHit hit))
@@ -84,6 +91,9 @@ public static class ToolGunHandler
 			return;
 
 		AddRecentObject(player, id);
+		if (serializableObject is SerializableSchematic)
+			AddRecentSchematic(player, schematicName);
+
 		if (Config.AutoSelect)
 			SelectObject(player, createdObject);
 	}
@@ -180,6 +190,17 @@ public static class ToolGunHandler
 		List<string> ids = RecentObjectIds.GetOrAdd(player, () => []);
 		ids.Remove(id);
 		ids.Add(id);
+	}
+
+	internal static IEnumerable<string> GetRecentSchematics(Player player) => RecentSchematics.TryGetValue(player.UserId, out List<string> names) ? names : [];
+
+	private static void AddRecentSchematic(Player player, string schematicName)
+	{
+		List<string> names = RecentSchematics.GetOrAdd(player.UserId, () => []);
+		names.Remove(schematicName);
+		names.Insert(0, schematicName);
+		if (names.Count > MaxRecentSchematics)
+			names.RemoveAt(MaxRecentSchematics);
 	}
 
 	internal static void ReplaceRecentObjectId(string oldId, string newId)

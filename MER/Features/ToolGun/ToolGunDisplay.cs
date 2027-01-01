@@ -48,7 +48,9 @@ public class ToolGunDisplay
 	private static readonly string[] AxisNames = ["X", "Y", "Z"];
 	private static readonly Vector3[] AxisDirections = [Vector3.right, Vector3.up, Vector3.forward];
 
-	// The types around the selected one.
+	private static readonly string[] TypeNames = Enum.GetNames(typeof(ToolGunObjectType));
+
+	// The names around the selected one.
 	private static readonly int[] WheelOffsets = [-2, -1, 0, 1, 2];
 
 	private readonly Player _player;
@@ -110,7 +112,9 @@ public class ToolGunDisplay
 	private float _controlsEnd;
 	private MapEditorObject? _selectedObject;
 
-	private ToolGunObjectType? _shownType;
+	// Types of objects or schematics.
+	private string[]? _shownNames;
+	private int _shownIndex;
 	private float _slideStart = float.NegativeInfinity;
 	private int _slideDirection;
 
@@ -442,6 +446,8 @@ public class ToolGunDisplay
 
 		(string mode, Color color, string hint) = _toolGun switch
 		{
+			{ CreateMode: true, SchematicList: { Length: 0 } } => ("CREATE", ToolGunUI.GreenColor, "There are no schematics"),
+			{ CreateMode: true, SchematicList: not null } => ("CREATE", ToolGunUI.GreenColor, "Choose a schematic"),
 			{ CreateMode: true } => ("CREATE", ToolGunUI.GreenColor, ""),
 			{ SelectMode: true } => ("SELECT", ToolGunUI.YellowColor, "Shoot an object to select it"),
 			{ DeleteMode: true } => ("DELETE", ToolGunUI.RedColor, "Shoot an object to delete it"),
@@ -451,17 +457,16 @@ public class ToolGunDisplay
 		_mode.Content.Set(mode);
 		_mode.Color.Set(color);
 		_modeLine.Background.Set(color);
-		_modeHint.Shown.Set(!_toolGun.CreateMode);
-		if (!_toolGun.CreateMode)
-			_modeHint.Content.Set(hint);
+		_modeHint.Shown.Set(hint.Length > 0);
+		_modeHint.Content.Set(hint);
 
-		_wheel.Shown.Set(_toolGun.CreateMode);
+		_wheel.Shown.Set(_toolGun is { CreateMode: true, SchematicList: not { Length: 0 } });
 		_wheelIndex.Shown.Set(_toolGun.CreateMode);
 
-		bool isSchematic = _toolGun.CreateMode && _toolGun.SelectedObjectToSpawn == ToolGunObjectType.Schematic;
+		bool isSchematic = _toolGun is { CreateMode: true, SelectedObjectToSpawn: ToolGunObjectType.Schematic, SchematicList: null };
 		_schematicName.Shown.Set(isSchematic);
 		if (isSchematic)
-			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Use: mp schematic (name)");
+			_schematicName.Content.Set(_toolGun.SchematicName != null ? ToolGunUI.Escape(_toolGun.SchematicName) : "Inspect the gun to choose");
 
 		bool showControls = Time.time < _controlsEnd;
 		_controls.Shown.Set(showControls);
@@ -471,14 +476,15 @@ public class ToolGunDisplay
 		// Names of actions instead of keys, because players can change their keys.
 		_controlActions.Content.Set(_toolGun switch
 		{
-			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type",
+			{ CreateMode: true, SchematicList: not null } => "Place\nDelete mode\nSelect mode\nPrevious schematic\nNext schematic\nBack to types",
+			{ CreateMode: true } => "Place\nDelete mode\nSelect mode\nPrevious type\nNext type\nSchematics",
 			{ SelectMode: true } => "Select\nCreate mode",
 			{ DeleteMode: true } => "Delete\nCreate mode",
 			_ => "Select mode\nDelete mode",
 		});
 		_controlKeys.Content.Set(_toolGun switch
 		{
-			{ CreateMode: true } => "Shoot\nFlashlight\nAim\nReload\nDrop item",
+			{ CreateMode: true } => "Shoot\nFlashlight\nAim\nReload\nDrop item\nInspect item",
 			{ SelectMode: true } => "Shoot\nStop aiming",
 			{ DeleteMode: true } => "Shoot\nFlashlight",
 			_ => "Flashlight\nStop aiming",
@@ -505,7 +511,8 @@ public class ToolGunDisplay
 		{
 			_targetAction.Content.Set("PLACE");
 			_targetAction.Color.Set(ToolGunUI.GreenColor);
-			_targetName.Content.Set(_toolGun!.SelectedObjectToSpawn.ToString());
+			bool isSchematic = _toolGun!.SelectedObjectToSpawn == ToolGunObjectType.Schematic && _toolGun.SchematicName != null;
+			_targetName.Content.Set(isSchematic ? ToolGunUI.Escape(_toolGun.SchematicName!) : _toolGun.SelectedObjectToSpawn.ToString());
 			return;
 		}
 
@@ -521,22 +528,29 @@ public class ToolGunDisplay
 		if (_toolGun == null)
 			return;
 
-		int count = ToolGunItem.TypesDictionary.Count;
-		int type = (int)_toolGun.SelectedObjectToSpawn;
+		string[] names = _toolGun.SchematicList ?? TypeNames;
+		int count = names.Length;
+		int index = _toolGun.SchematicList == null ? (int)_toolGun.SelectedObjectToSpawn : Array.IndexOf(names, _toolGun.SchematicName);
 
-		if (_shownType != _toolGun.SelectedObjectToSpawn)
+		if (_shownNames != names || _shownIndex != index)
 		{
-			if (_shownType != null)
+			if (_shownNames == names)
 			{
-				bool isNext = (type - (int)_shownType + count) % count <= count / 2;
+				bool isNext = (index - _shownIndex + count) % count <= count / 2;
 				_slideDirection = isNext ? 1 : -1;
 				_slideStart = Time.time;
 			}
 
-			_shownType = _toolGun.SelectedObjectToSpawn;
-			_wheelIndex.Content.Set($"{type + 1} / {count}");
+			_shownNames = names;
+			_shownIndex = index;
+			_wheelIndex.Content.Set($"{index + 1} / {count}");
 			for (int i = 0; i < _wheelTypes.Length; i++)
-				_wheelTypes[i].Content.Set(((ToolGunObjectType)((type + WheelOffsets[i] + count) % count)).ToString());
+			{
+				// Short lists would show the same name more than once.
+				int offset = WheelOffsets[i];
+				bool isShown = count > 0 && offset <= count / 2 && offset >= -(count - 1) / 2;
+				_wheelTypes[i].Content.Set(isShown ? ToolGunUI.Escape(names[(index + offset + count) % count]) : string.Empty);
+			}
 		}
 
 		float remaining = 1f - Mathf.Clamp01((Time.time - _slideStart) / WheelSlideDuration);

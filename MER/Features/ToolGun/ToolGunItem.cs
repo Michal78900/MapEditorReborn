@@ -42,6 +42,9 @@ public class ToolGunItem
 		get => _selectedObjectToSpawn;
 		set
 		{
+			if (value != ToolGunObjectType.Schematic)
+				SchematicList = null;
+
 			_selectedObjectToSpawn = value;
 			if (TypesDictionary.Count <= (int)_selectedObjectToSpawn)
 			{
@@ -60,7 +63,60 @@ public class ToolGunItem
 	/// <summary>
 	/// Gets or sets the name of the schematic to create, or <see langword="null"/> if none was chosen.
 	/// </summary>
-	public string? SchematicName { get; set; }
+	public string? SchematicName
+	{
+		get => _schematicName;
+		set
+		{
+			_schematicName = value;
+			if (SchematicList != null && !SchematicList.Contains(value))
+				SchematicList = null;
+		}
+	}
+
+	private string? _schematicName;
+
+	/// <summary>
+	/// Gets the names of schematics the player is choosing from, or <see langword="null"/> if they are choosing a type of objects.
+	/// </summary>
+	internal string[]? SchematicList { get; private set; }
+
+	/// <summary>
+	/// Opens the list of schematics or goes back to types of objects.
+	/// </summary>
+	internal void ToggleSchematicList(Player player)
+	{
+		if (SchematicList != null)
+		{
+			SchematicList = null;
+			return;
+		}
+
+		SelectedObjectToSpawn = ToolGunObjectType.Schematic;
+
+		// Recently used schematics are first.
+		string[] names = MapUtils.GetAvailableSchematicNames();
+		SchematicList = ToolGunHandler.GetRecentSchematics(player)
+			.Where(x => names.Contains(x))
+			.Concat(names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+			.Distinct()
+			.ToArray();
+
+		if (!SchematicList.Contains(_schematicName))
+			_schematicName = SchematicList.FirstOrDefault();
+	}
+
+	/// <summary>
+	/// Chooses the next or previous schematic, or type of objects when the list of schematics is closed.
+	/// </summary>
+	/// <param name="direction">1 for the next one, -1 for the previous one.</param>
+	internal void Scroll(int direction)
+	{
+		if (SchematicList == null)
+			SelectedObjectToSpawn += direction;
+		else if (SchematicList.Length > 0)
+			_schematicName = SchematicList[(Array.IndexOf(SchematicList, _schematicName) + direction + SchematicList.Length) % SchematicList.Length];
+	}
 
 	public static bool TryAdd(Player player)
 	{

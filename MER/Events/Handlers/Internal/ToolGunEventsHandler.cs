@@ -58,7 +58,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			return;
 
 		ev.IsAllowed = false;
-		toolGun.SelectedObjectToSpawn--;
+		toolGun.Scroll(-1);
 	}
 
 	public override void OnPlayerDroppingItem(PlayerDroppingItemEventArgs ev)
@@ -67,7 +67,17 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			return;
 
 		ev.IsAllowed = false;
-		toolGun.SelectedObjectToSpawn++;
+		toolGun.Scroll(1);
+	}
+
+	public override void OnPlayerInspectingItem(PlayerInspectingItemEventArgs ev)
+	{
+		if (!ev.Item.IsToolGun(out ToolGunItem toolGun))
+			return;
+
+		ev.IsAllowed = false;
+		if (toolGun.CreateMode)
+			toolGun.ToggleSchematicList(ev.Player);
 	}
 
 	/// <summary>
