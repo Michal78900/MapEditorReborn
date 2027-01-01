@@ -27,11 +27,18 @@ internal static class ObjectGrabber
 	public static bool TryGet(Player player, out GrabbedObject grabbed) => GrabbedObjects.TryGetValue(player, out grabbed);
 
 	/// <summary>
-	/// Grabs an object. The player has to have any object selected, otherwise it's put down right away.
+	/// Grabs an object at the point the player is aiming at, or at its center if they're aiming somewhere else.
+	/// The player has to have any object selected, otherwise it's put down right away.
 	/// </summary>
 	public static void Grab(Player player, MapEditorObject mapEditorObject)
 	{
-		GrabbedObject grabbed = new(mapEditorObject, Vector3.Distance(player.Camera.position, mapEditorObject.transform.position));
+		Vector3 point = mapEditorObject.transform.position;
+		if (ToolGunHandler.TryGetMapObject(player, out MapEditorObject aimedObject, out _, out float distance) && aimedObject == mapEditorObject)
+			point = GetAimedPoint(player, distance);
+		else
+			distance = Vector3.Distance(player.Camera.position, point);
+
+		GrabbedObject grabbed = new(mapEditorObject, point, distance);
 		GrabbedObjects.Add(player, grabbed);
 		grabbed.Coroutine = Timing.RunCoroutine(GrabbingCoroutine(player, grabbed));
 	}
@@ -91,12 +98,15 @@ internal static class ObjectGrabber
 			if (option == GrabOption.Scale)
 			{
 				grabbed.Scale *= scale;
+				grabbed.Offset *= scale;
 				grabbed.Object.transform.localScale *= scale;
+				Move(player, grabbed);
 				return;
 			}
 
 			grabbed.Rotation = Rotate(grabbed.Rotation, option, direction);
 			grabbed.Object.transform.rotation = grabbed.Object.Room.GetAbsoluteRotation(grabbed.Rotation);
+			Move(player, grabbed);
 			return;
 		}
 
@@ -121,10 +131,21 @@ internal static class ObjectGrabber
 		_ => RoomRotation.AroundY(rotation, direction * RotationStep),
 	};
 
+	private static Vector3 GetAimedPoint(Player player, float distance) => player.Camera.position + (player.Camera.forward * distance);
+
+	/// <summary>
+	/// Keeps the grabbed point at the crosshair.
+	/// </summary>
+	private static void Move(Player player, GrabbedObject grabbed)
+	{
+		Transform transform = grabbed.Object.transform;
+		transform.position = GetAimedPoint(player, grabbed.Distance) + (transform.rotation * grabbed.Offset);
+	}
+
 	private static IEnumerator<float> GrabbingCoroutine(Player player, GrabbedObject grabbed)
 	{
 		MapEditorObject mapEditorObject = grabbed.Object;
-		Vector3 previousPosition = player.Camera.position + (player.Camera.forward * grabbed.Distance);
+		Vector3 previousPosition = mapEditorObject.transform.position;
 		Vector3 previousRotation = grabbed.Rotation;
 		Vector3 previousScale = grabbed.Scale;
 
@@ -135,9 +156,8 @@ internal static class ObjectGrabber
 			if (mapEditorObject == null || !ToolGunHandler.TryGetSelectedMapObject(player, out _))
 				break;
 
-			Vector3 position = player.Camera.position + (player.Camera.forward * grabbed.Distance);
-			mapEditorObject.transform.position = position;
-
+			Move(player, grabbed);
+			Vector3 position = mapEditorObject.transform.position;
 			if (position == previousPosition && grabbed.Rotation == previousRotation && grabbed.Scale == previousScale)
 				continue;
 
