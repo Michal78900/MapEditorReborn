@@ -174,8 +174,3 @@ internal static class ToolGunUI
 
 	private static bool IsSaved(Type type, string propertyName) => !Attribute.IsDefined(type.GetProperty(propertyName), typeof(YamlIgnoreAttribute));
 }
-
-/// <summary>
-/// What the HUD displays for a type of map objects.
-/// </summary>
-internal sealed record ObjectLayout(bool HasPosition, bool HasRotation, bool HasScale, PropertyInfo[] Properties);

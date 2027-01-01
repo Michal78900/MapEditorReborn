@@ -24,7 +24,7 @@ public class ToolGunDisplay
 	private const float ControlsDuration = 10f;
 
 	private const float TitleSize = 20f;
-	private const float TextSize = 15f;
+	internal const float TextSize = 15f;
 	private const float SmallTextSize = 13f;
 
 	private const float PanelWidth = 430f;
@@ -33,10 +33,6 @@ public class ToolGunDisplay
 
 	private const float WheelRowHeight = 27f;
 	private const float WheelSlideDuration = 0.15f;
-
-	private const float AxisStart = 14f;
-	private const float AxisLength = 60f;
-	private const float AxisLabelSize = 20f;
 
 	private static readonly Dictionary<Player, ToolGunDisplay> Displays = [];
 
@@ -601,7 +597,7 @@ public class ToolGunDisplay
 		return panel;
 	}
 
-	private static DisplayElement AddRow(DisplayElement parent)
+	internal static DisplayElement AddRow(DisplayElement parent)
 	{
 		DisplayElement row = parent.AddElement();
 		row.Flex.Direction = FlexDirection.Row;
@@ -652,7 +648,7 @@ public class ToolGunDisplay
 		return hudText;
 	}
 
-	private static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, float margin = 2f)
+	internal static HudText StyleText(DisplayText text, float size, FontType font = FontType.RobotoRegular, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, float margin = 2f)
 	{
 		text.Text.Font = font;
 		text.Text.FontSize = size;
@@ -674,123 +670,5 @@ public class ToolGunDisplay
 		HudText hudText = new(text);
 		hudText.Color.Set(color ?? ToolGunUI.TextColor);
 		return hudText;
-	}
-
-	/// <summary>
-	/// The name and value of one property of the selected object.
-	/// </summary>
-	private sealed class PropertyRow
-	{
-		public HudElement Row { get; }
-
-		private readonly HudText _name;
-		private readonly HudElement _swatch;
-		private readonly HudText _value;
-
-		public PropertyRow(DisplayElement parent)
-		{
-			DisplayElement row = AddRow(parent);
-			Row = new HudElement(row);
-
-			DisplayText name = row.AddText();
-			_name = StyleText(name, TextSize, color: ToolGunUI.FaintColor);
-			name.Flex.Shrink = 0f;
-			name.Spacing.MarginRight = 12f;
-
-			DisplayText value = row.AddText();
-			_value = StyleText(value, TextSize, align: TextAnchor.MiddleRight);
-			value.Flex.Grow = 1f;
-			value.Flex.Basis = 0f;
-
-			DisplayElement swatch = row.AddElement();
-			swatch.Size.Width = 12f;
-			swatch.Size.Height = 12f;
-			swatch.Border.Radius = 2f;
-			swatch.Spacing.MarginLeft = 6f;
-			_swatch = new HudElement(swatch);
-		}
-
-		public void Set(PropertyInfo property, object? value)
-		{
-			_name.Content.Set(property.Name);
-			_value.Content.Set(ToolGunUI.GetValue(property, value, out Color textColor, out Color? swatch));
-			_value.Color.Set(textColor);
-			_swatch.Shown.Set(swatch != null);
-			if (swatch != null)
-				_swatch.Background.Set(swatch.Value);
-
-			Row.Shown.Set(true);
-		}
-	}
-
-	/// <summary>
-	/// An arrow around the crosshair that points in the direction of one axis.
-	/// </summary>
-	private sealed class AxisArrow
-	{
-		private readonly HudElement _arrow;
-		private readonly HudValue<int> _length;
-		private readonly HudValue<int> _angle;
-		private readonly HudText _label;
-		private readonly HudValue<int> _labelLeft;
-		private readonly HudValue<int> _labelTop;
-
-		public AxisArrow(DisplayElement parent, string name, Color color)
-		{
-			DisplayElement arrow = parent.AddElement();
-			arrow.Position.Position = Position.Absolute;
-			arrow.Position.Left = 0f;
-			arrow.Position.Top = -1f;
-			arrow.Size.Height = 2f;
-			arrow.Transform.TransformOrigin = new TransformOrigin(0f, 1f);
-			_arrow = new HudElement(arrow);
-			_length = new(x => arrow.Size.Width = x);
-			_angle = new(x => arrow.Transform.Rotate = new Rotate(x));
-
-			// Keeps the crosshair visible.
-			DisplayElement line = arrow.AddElement();
-			line.Position.Position = Position.Absolute;
-			line.Position.Left = AxisStart;
-			line.Position.Right = 0f;
-			line.Position.Top = 0f;
-			line.Position.Bottom = 0f;
-			line.Background.Color = color;
-
-			DisplayText label = parent.AddText();
-			_label = StyleText(label, TextSize, FontType.RobotoBold, color, TextAnchor.MiddleCenter, 0f);
-			_label.Content.Set(name);
-			label.Position.Position = Position.Absolute;
-			label.Size.Width = AxisLabelSize;
-			label.Size.Height = AxisLabelSize;
-			label.Text.TextShadow = new TextShadow { offset = new Vector2(1f, 1f), blurRadius = 2f, color = Color.black };
-			_labelLeft = new(x => label.Position.Left = x);
-			_labelTop = new(x => label.Position.Top = x);
-		}
-
-		/// <param name="direction">The direction of the axis relative to the camera.</param>
-		public void Set(Vector3 direction)
-		{
-			// The Y axis of the screen points down.
-			Vector2 screen = new(direction.x, -direction.y);
-			float length = screen.magnitude * AxisLength;
-
-			bool isShown = length > AxisStart;
-			_arrow.Shown.Set(isShown);
-			_label.Shown.Set(isShown);
-			if (!isShown)
-				return;
-
-			_length.Set(Mathf.RoundToInt(length));
-			_angle.Set(Mathf.RoundToInt(Mathf.Atan2(screen.y, screen.x) * Mathf.Rad2Deg));
-
-			// Axes that point away from the player are dimmer.
-			float opacity = direction.z > 0.2f ? 0.65f : 1f;
-			_arrow.Opacity.Set(opacity);
-			_label.Opacity.Set(opacity);
-
-			Vector2 label = screen.normalized * (length + AxisLabelSize / 2f);
-			_labelLeft.Set(Mathf.RoundToInt(label.x - AxisLabelSize / 2f));
-			_labelTop.Set(Mathf.RoundToInt(label.y - AxisLabelSize / 2f));
-		}
 	}
 }
