@@ -392,7 +392,7 @@ public class ToolGunDisplay
 		SerializableObject serializableObject = _selectedObject.Base;
 		ObjectLayout layout = ToolGunUI.GetLayout(serializableObject.GetType());
 
-		_objectName.Content.Set(ToolGunUI.Escape(ToolGunUI.GetObjectName(_selectedObject)));
+		_objectName.Content.Set(ToolGunUI.Escape(_selectedObject.DisplayName));
 		_objectId.Content.Set(MapUtils.GetColoredString(_selectedObject.Id));
 		_objectMap.Content.Set(MapUtils.GetColoredMapName(_selectedObject.MapName));
 		_objectUnsaved.Shown.Set(MapUtils.LoadedMaps.TryGetValue(_selectedObject.MapName, out MapSchematic map) && map.IsDirty);
@@ -503,7 +503,7 @@ public class ToolGunDisplay
 		bool isDeleting = _toolGun!.DeleteMode;
 		_targetAction.Content.Set(isDeleting ? "DELETE" : "SELECT");
 		_targetAction.Color.Set(isDeleting ? ToolGunUI.RedColor : ToolGunUI.YellowColor);
-		_targetName.Content.Set(ToolGunUI.Escape(ToolGunUI.GetObjectName(mapEditorObject!)));
+		_targetName.Content.Set(ToolGunUI.Escape(mapEditorObject!.DisplayName));
 		_targetMap.Content.Set($"{MapUtils.GetColoredString(mapEditorObject!.Id)} <alpha=#8C>in<alpha=#FF> {MapUtils.GetColoredMapName(mapEditorObject.MapName)}");
 	}
 

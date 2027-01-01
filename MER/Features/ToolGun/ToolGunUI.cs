@@ -4,7 +4,6 @@ using System.Reflection;
 using System.Text;
 using LabApi.Features.Wrappers;
 using MER.Features.Extensions;
-using MER.Features.Objects;
 using MER.Features.Serializable;
 using MER.Features.Serializable.Schematics;
 using NorthwoodLib.Pools;
@@ -46,14 +45,6 @@ internal static class ToolGunUI
 		}
 
 		return layout;
-	}
-
-	public static string GetObjectName(MapEditorObject mapEditorObject)
-	{
-		if (mapEditorObject.TryGetComponent(out SchematicObject schematicObject))
-			return schematicObject.Name;
-
-		return mapEditorObject.Base.GetType().Name.Replace("Serializable", "");
 	}
 
 	/// <summary>
