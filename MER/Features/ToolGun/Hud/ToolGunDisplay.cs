@@ -3,7 +3,6 @@ using DisplayKit.Elements;
 using DisplayKit.Enums;
 using DisplayKit.Interfaces;
 using LabApi.Features.Wrappers;
-using MER.Commands.Modifying.Position.SubCommands;
 using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
@@ -417,7 +416,7 @@ public class ToolGunDisplay
 		_vectorRows[2].Shown.Set(layout.HasScale);
 
 		// The position of a grabbed object is saved after it's put down.
-		bool isGrabbed = Grab.IsGrabbing(_player, _selectedObject);
+		bool isGrabbed = ObjectGrabber.IsGrabbing(_player, _selectedObject);
 		_objectGrabbed.Shown.Set(isGrabbed);
 		SetVector(_vectors[0], isGrabbed ? _selectedObject.Room.GetRelativePosition(_selectedObject.transform.position) : serializableObject.Position, "F3");
 		SetVector(_vectors[1], serializableObject.Rotation, "F1");
