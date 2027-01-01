@@ -37,23 +37,20 @@ public class Grab : ICommand
 			return false;
 		}
 
+		// The player could have selected another object in the meantime.
+		if (GrabbingPlayers.TryGetValue(player, out (CoroutineHandle Coroutine, MapEditorObject Object) grabbed))
+		{
+			Timing.KillCoroutines(grabbed.Coroutine);
+			PutDown(player, grabbed.Object);
+
+			response = "Ungrabbed";
+			return true;
+		}
+
 		if (!ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject mapEditorObject))
 		{
 			response = "You need to select an object first!";
 			return false;
-		}
-
-		if (GrabbingPlayers.ContainsKey(player))
-		{
-			Timing.KillCoroutines(GrabbingPlayers[player].Coroutine);
-			GrabbingPlayers.Remove(player);
-
-			Vector3 oldPosition = mapEditorObject.Base.Position;
-			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
-
-			response = "Ungrabbed";
-			return true;
 		}
 
 		GrabbingPlayers.Add(player, (Timing.RunCoroutine(GrabbingCoroutine(player, mapEditorObject)), mapEditorObject));
@@ -89,13 +86,18 @@ public class Grab : ICommand
 			}
 		}
 
+		PutDown(player, mapEditorObject);
+	}
+
+	private static void PutDown(Player player, MapEditorObject? mapEditorObject)
+	{
 		GrabbingPlayers.Remove(player);
-		if (mapEditorObject != null)
-		{
-			Vector3 oldPosition = mapEditorObject.Base.Position;
-			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
-		}
+		if (mapEditorObject == null)
+			return;
+
+		Vector3 oldPosition = mapEditorObject.Base.Position;
+		mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
+		mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
 	}
 
 	internal static bool IsGrabbing(Player player, MapEditorObject mapEditorObject) => GrabbingPlayers.TryGetValue(player, out (CoroutineHandle Coroutine, MapEditorObject Object) grabbed) && grabbed.Object == mapEditorObject;
