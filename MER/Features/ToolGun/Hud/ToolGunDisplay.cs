@@ -3,6 +3,7 @@ using DisplayKit.Elements;
 using DisplayKit.Enums;
 using DisplayKit.Interfaces;
 using LabApi.Features.Wrappers;
+using MER.Commands.Modifying.Position.SubCommands;
 using MER.Features.Enums;
 using MER.Features.Extensions;
 using MER.Features.Objects;
@@ -67,6 +68,7 @@ public class ToolGunDisplay
 	private readonly HudText _objectId;
 	private readonly HudText _objectMap;
 	private readonly HudElement _objectUnsaved;
+	private readonly HudElement _objectGrabbed;
 	private readonly HudElement[] _vectorRows = new HudElement[3];
 	private readonly HudText[][] _vectors = [new HudText[3], new HudText[3], new HudText[3]];
 	private readonly PropertyRow[] _properties = new PropertyRow[MaxProperties];
@@ -150,6 +152,7 @@ public class ToolGunDisplay
 		DisplayElement map = AddRow(selected);
 		_objectMap = AddText(map, TextSize, grow: true);
 		_objectUnsaved = AddText(map, TextSize, color: ToolGunUI.YellowColor, content: "unsaved");
+		_objectGrabbed = AddText(selected, TextSize, color: ToolGunUI.GreenColor, content: "<b>GRABBED</b>  <alpha=#8C>mp pos grab to put it down<alpha=#FF>");
 
 		AddLine(selected);
 		HudText[] header = new HudText[3];
@@ -412,7 +415,11 @@ public class ToolGunDisplay
 		_vectorRows[0].Shown.Set(layout.HasPosition);
 		_vectorRows[1].Shown.Set(layout.HasRotation);
 		_vectorRows[2].Shown.Set(layout.HasScale);
-		SetVector(_vectors[0], serializableObject.Position, "F3");
+
+		// The position of a grabbed object is saved after it's put down.
+		bool isGrabbed = Grab.IsGrabbing(_player, _selectedObject);
+		_objectGrabbed.Shown.Set(isGrabbed);
+		SetVector(_vectors[0], isGrabbed ? _selectedObject.Room.GetRelativePosition(_selectedObject.transform.position) : serializableObject.Position, "F3");
 		SetVector(_vectors[1], serializableObject.Rotation, "F1");
 		SetVector(_vectors[2], serializableObject.Scale, "F3");
 

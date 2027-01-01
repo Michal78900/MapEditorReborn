@@ -45,7 +45,7 @@ public class Grab : ICommand
 
 		if (GrabbingPlayers.ContainsKey(player))
 		{
-			Timing.KillCoroutines(GrabbingPlayers[player]);
+			Timing.KillCoroutines(GrabbingPlayers[player].Coroutine);
 			GrabbingPlayers.Remove(player);
 
 			Vector3 oldPosition = mapEditorObject.Base.Position;
@@ -56,7 +56,7 @@ public class Grab : ICommand
 			return true;
 		}
 
-		GrabbingPlayers.Add(player, Timing.RunCoroutine(GrabbingCoroutine(player, mapEditorObject)));
+		GrabbingPlayers.Add(player, (Timing.RunCoroutine(GrabbingCoroutine(player, mapEditorObject)), mapEditorObject));
 
 		response = "Grabbed";
 		return true;
@@ -98,8 +98,10 @@ public class Grab : ICommand
 		}
 	}
 
+	internal static bool IsGrabbing(Player player, MapEditorObject mapEditorObject) => GrabbingPlayers.TryGetValue(player, out (CoroutineHandle Coroutine, MapEditorObject Object) grabbed) && grabbed.Object == mapEditorObject;
+
 	/// <summary>
-	/// The <see cref="Dictionary{TKey, TValue}"/> which contains all <see cref="Player"/> and <see cref="CoroutineHandle"/> pairs.
+	/// Players who are grabbing an object, with the coroutine that moves it.
 	/// </summary>
-	private static readonly Dictionary<Player, CoroutineHandle> GrabbingPlayers = [];
+	private static readonly Dictionary<Player, (CoroutineHandle Coroutine, MapEditorObject Object)> GrabbingPlayers = [];
 }
