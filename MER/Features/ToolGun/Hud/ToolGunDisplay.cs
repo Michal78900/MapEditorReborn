@@ -495,8 +495,15 @@ public class ToolGunDisplay
 	{
 		_aimedObject = null;
 		_aimedTarget = null;
-		bool canAim = _toolGun is { CreateMode: false } && !(_toolGun.GrabMode && ObjectGrabber.IsGrabbing(_player));
-		if (canAim && ToolGunHandler.TryGetMapObject(_player, out MapEditorObject aimedObject, out Transform aimedTarget, out _aimedDistance))
+
+		// It would cover the grabbed object.
+		if (ObjectGrabber.IsGrabbing(_player))
+		{
+			_target.Shown.Set(false);
+			return;
+		}
+
+		if (_toolGun is { CreateMode: false } && ToolGunHandler.TryGetMapObject(_player, out MapEditorObject aimedObject, out Transform aimedTarget, out _aimedDistance))
 		{
 			_aimedObject = aimedObject;
 			_aimedTarget = aimedTarget;
