@@ -10,7 +10,7 @@ using NorthwoodLib.Pools;
 using UnityEngine;
 using YamlDotNet.Serialization;
 
-namespace MER.Features.ToolGun;
+namespace MER.Features.ToolGun.Hud;
 
 /// <summary>
 /// Texts displayed by <see cref="ToolGunDisplay"/>.

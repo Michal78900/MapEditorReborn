@@ -7,6 +7,7 @@ using LabApi.Features.Wrappers;
 using MEC;
 using MER.Features.Extensions;
 using MER.Features.ToolGun;
+using MER.Features.ToolGun.Hud;
 
 namespace MER.Events.Handlers.Internal;
 

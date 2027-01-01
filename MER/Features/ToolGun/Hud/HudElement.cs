@@ -3,7 +3,7 @@ using DisplayKit.Interfaces;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace MER.Features.ToolGun;
+namespace MER.Features.ToolGun.Hud;
 
 /// <summary>
 /// Sends a value to the player only when it changed. DisplayKit sends everything that is set, even the same value.

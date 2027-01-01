@@ -8,7 +8,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
-namespace MER.Features.ToolGun;
+namespace MER.Features.ToolGun.Hud;
 
 /// <summary>
 /// A frame around the object that the player is about to select or delete with the tool gun. Other players don't see it.

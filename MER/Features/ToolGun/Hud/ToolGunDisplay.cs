@@ -12,7 +12,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Position = UnityEngine.UIElements.Position;
 
-namespace MER.Features.ToolGun;
+namespace MER.Features.ToolGun.Hud;
 
 /// <summary>
 /// The tool gun HUD of one player.
