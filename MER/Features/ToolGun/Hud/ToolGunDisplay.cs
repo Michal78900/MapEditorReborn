@@ -387,7 +387,10 @@ public class ToolGunDisplay
 	private void UpdateLocation(RaycastHit? hit)
 	{
 		Room room = RoomExtensions.GetRoomAtPosition(_player.Camera.position);
-		_room.Content.Set(ToolGunUI.GetRoom(room));
+		string roomText = ToolGunUI.GetRoom(room);
+
+		// Without the invisible second line, the positions would jump when the player walks between rooms with and without copies.
+		_room.Content.Set(roomText.Contains('\n') ? roomText : $"{roomText}\n<alpha=#00>-");
 		SetVector(_playerPosition, _player.Position, "F3");
 
 		_aimRow.Shown.Set(hit != null);
