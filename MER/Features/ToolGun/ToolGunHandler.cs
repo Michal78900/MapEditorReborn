@@ -19,6 +19,13 @@ public static class ToolGunHandler
 	/// </summary>
 	internal static readonly Dictionary<Player, List<string>> RecentObjectIds = [];
 
+	private const int MaxRecentSchematics = 5;
+
+	/// <summary>
+	/// The names of schematics each player created, from the newest. The key is the user ID, so they stay after the end of the round.
+	/// </summary>
+	private static readonly Dictionary<string, List<string>> RecentSchematics = [];
+
 	public static void CreateObject(Player player, ToolGunObjectType objectType, string schematicName = "")
 	{
 		if (!Raycast(player, out RaycastHit hit))
@@ -84,6 +91,9 @@ public static class ToolGunHandler
 			return;
 
 		AddRecentObject(player, id);
+		if (serializableObject is SerializableSchematic)
+			AddRecentSchematic(player, schematicName);
+
 		if (Config.AutoSelect)
 			SelectObject(player, createdObject);
 	}
@@ -97,13 +107,36 @@ public static class ToolGunHandler
 			map.DestroyObject(mapEditorObject.Id);
 	}
 
-	public static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject)
+	public static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject) => TryGetMapObject(player, out mapEditorObject, out _, out _);
+
+	/// <summary>
+	/// Gets the object the player is aiming at, also one without collisions.
+	/// </summary>
+	/// <param name="player">The player.</param>
+	/// <param name="mapEditorObject">The object.</param>
+	/// <param name="target">What the player sees: the object or its indicator.</param>
+	/// <param name="distance">The distance from the player.</param>
+	internal static bool TryGetMapObject(Player player, out MapEditorObject mapEditorObject, out Transform target, out float distance)
 	{
+		Ray ray = new(player.Camera.position, player.Camera.forward);
+		bool isHit = Raycast(ray.origin, ray.direction, out RaycastHit hit);
+		distance = isHit ? hit.distance : MaxDistance;
+
+		MapEditorObject? withoutCollisions = PrimitiveRaycast.GetClosest(ray, ref distance);
+		if (withoutCollisions != null)
+		{
+			mapEditorObject = withoutCollisions;
+			target = withoutCollisions.transform;
+			return true;
+		}
+
+		target = null!;
 		mapEditorObject = null!;
-		if (!Raycast(player, out RaycastHit hit))
+		if (!isHit || !TryGetMapObject(hit.transform, out mapEditorObject) || mapEditorObject == null)
 			return false;
 
-		return TryGetMapObject(hit.transform, out mapEditorObject);
+		target = hit.transform.TryGetComponentInParent(out IndicatorObject indicator) ? indicator.transform : mapEditorObject.transform;
+		return true;
 	}
 
 	public static bool TryGetMapObject(Transform transform, out MapEditorObject mapEditorObject)
@@ -182,6 +215,17 @@ public static class ToolGunHandler
 		ids.Add(id);
 	}
 
+	internal static IEnumerable<string> GetRecentSchematics(Player player) => RecentSchematics.TryGetValue(player.UserId, out List<string> names) ? names : [];
+
+	private static void AddRecentSchematic(Player player, string schematicName)
+	{
+		List<string> names = RecentSchematics.GetOrAdd(player.UserId, () => []);
+		names.Remove(schematicName);
+		names.Insert(0, schematicName);
+		if (names.Count > MaxRecentSchematics)
+			names.RemoveAt(MaxRecentSchematics);
+	}
+
 	internal static void ReplaceRecentObjectId(string oldId, string newId)
 	{
 		foreach (List<string> ids in RecentObjectIds.Values)
@@ -194,7 +238,9 @@ public static class ToolGunHandler
 
 	public static bool Raycast(Player player, out RaycastHit hit) => Raycast(player.Camera.position, player.Camera.forward, out hit);
 
-	public static bool Raycast(Vector3 origin, Vector3 direction, out RaycastHit hit) => Physics.Raycast(origin, direction, out hit, 100f, ToolGunMask.Mask);
+	public static bool Raycast(Vector3 origin, Vector3 direction, out RaycastHit hit) => Physics.Raycast(origin, direction, out hit, MaxDistance, ToolGunMask.Mask);
+
+	private const float MaxDistance = 100f;
 
 	private static readonly CachedLayerMask ToolGunMask = new("Default", "Door", "CCTV");
 

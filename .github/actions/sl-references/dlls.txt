@@ -5,6 +5,8 @@ UnityEngine.AnimationModule
 UnityEngine.AssetBundleModule
 UnityEngine.AudioModule
 UnityEngine.PhysicsModule
+UnityEngine.UIElementsModule
+UnityEngine.TextRenderingModule
 Unity.TextMeshPro
 Northwood.SCPSL
 Assembly-CSharp-firstpass

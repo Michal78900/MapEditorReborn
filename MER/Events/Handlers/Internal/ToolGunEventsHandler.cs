@@ -6,14 +6,20 @@ using LabApi.Events.CustomHandlers;
 using LabApi.Features.Wrappers;
 using MEC;
 using MER.Features.Extensions;
-using MER.Features.Objects;
 using MER.Features.ToolGun;
+using MER.Features.ToolGun.Hud;
 
 namespace MER.Events.Handlers.Internal;
 
 public class ToolGunEventsHandler : CustomEventsHandler
 {
 	private static CoroutineHandle _toolGunCoroutine;
+
+	public override void OnServerWaitingForPlayers()
+	{
+		Timing.KillCoroutines(_toolGunCoroutine);
+		ToolGunDisplay.Clear();
+	}
 
 	public override void OnServerRoundStarted()
 	{
@@ -25,26 +31,9 @@ public class ToolGunEventsHandler : CustomEventsHandler
 	{
 		while (true)
 		{
-			yield return Timing.WaitForSeconds(0.1f);
+			yield return Timing.WaitForOneFrame;
 
-			foreach (Player player in Player.List)
-			{
-				if (!player.CurrentItem.IsToolGun(out ToolGunItem _) && !ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject _))
-					continue;
-
-				string hud;
-				try
-				{
-					hud = ToolGunUI.GetHintHUD(player);
-				}
-				catch (Exception e)
-				{
-					Logger.Error(e);
-					hud = "ERROR: Check server console";
-				}
-
-				player.SendHint(hud, 0.25f);
-			}
+			ToolGunDisplay.UpdateAll();
 		}
 	}
 
@@ -52,6 +41,7 @@ public class ToolGunEventsHandler : CustomEventsHandler
 	{
 		ToolGunHandler.PlayerSelectedObjectDict.Remove(ev.Player);
 		ToolGunHandler.RecentObjectIds.Remove(ev.Player);
+		ToolGunDisplay.Remove(ev.Player);
 	}
 
 	public override void OnPlayerDryFiringWeapon(PlayerDryFiringWeaponEventArgs ev)
@@ -69,7 +59,13 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			return;
 
 		ev.IsAllowed = false;
-		toolGun.SelectedObjectToSpawn--;
+		toolGun.Scroll(-1);
+	}
+
+	public override void OnPlayerUnloadingWeapon(PlayerUnloadingWeaponEventArgs ev)
+	{
+		if (ev.Weapon.IsToolGun(out _))
+			ev.IsAllowed = false;
 	}
 
 	public override void OnPlayerDroppingItem(PlayerDroppingItemEventArgs ev)
@@ -78,7 +74,32 @@ public class ToolGunEventsHandler : CustomEventsHandler
 			return;
 
 		ev.IsAllowed = false;
-		toolGun.SelectedObjectToSpawn++;
+		toolGun.Scroll(1);
+	}
+
+	public override void OnPlayerInspectingItem(PlayerInspectingItemEventArgs ev)
+	{
+		if (!ev.Item.IsToolGun(out ToolGunItem toolGun))
+			return;
+
+		ev.IsAllowed = false;
+		if (toolGun.CreateMode)
+			toolGun.ToggleSchematicList();
+		else if (toolGun.EditMode)
+			toolGun.ChooseNextEditOption();
+	}
+
+	// Aiming and turning the flashlight on are the two ways to leave the EDIT mode.
+	public override void OnPlayerAimedWeapon(PlayerAimedWeaponEventArgs ev)
+	{
+		if (ev.Aiming && ev.FirearmItem.IsToolGun(out ToolGunItem toolGun))
+			toolGun.ResetEditOption();
+	}
+
+	public override void OnPlayerToggledWeaponFlashlight(PlayerToggledWeaponFlashlightEventArgs ev)
+	{
+		if (ev.NewState && ev.FirearmItem.IsToolGun(out ToolGunItem toolGun))
+			toolGun.ResetEditOption();
 	}
 
 	/// <summary>

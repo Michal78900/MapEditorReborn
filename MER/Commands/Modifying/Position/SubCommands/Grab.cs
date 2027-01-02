@@ -1,13 +1,8 @@
 ﻿using CommandSystem;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
-using MEC;
-using Mirror;
-using MER.Features.Extensions;
 using MER.Features.Objects;
-using MER.Features.Serializable;
 using MER.Features.ToolGun;
-using UnityEngine;
 
 namespace MER.Commands.Modifying.Position.SubCommands;
 
@@ -37,69 +32,21 @@ public class Grab : ICommand
 			return false;
 		}
 
+		if (ObjectGrabber.TryPutDown(player))
+		{
+			response = "Ungrabbed";
+			return true;
+		}
+
 		if (!ToolGunHandler.TryGetSelectedMapObject(player, out MapEditorObject mapEditorObject))
 		{
 			response = "You need to select an object first!";
 			return false;
 		}
 
-		if (GrabbingPlayers.ContainsKey(player))
-		{
-			Timing.KillCoroutines(GrabbingPlayers[player]);
-			GrabbingPlayers.Remove(player);
-
-			Vector3 oldPosition = mapEditorObject.Base.Position;
-			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
-
-			response = "Ungrabbed";
-			return true;
-		}
-
-		GrabbingPlayers.Add(player, Timing.RunCoroutine(GrabbingCoroutine(player, mapEditorObject)));
+		ObjectGrabber.Grab(player, mapEditorObject);
 
 		response = "Grabbed";
 		return true;
 	}
-
-	private IEnumerator<float> GrabbingCoroutine(Player player, MapEditorObject mapEditorObject)
-	{
-		Vector3 position = player.Camera.position;
-		float multiplier = Vector3.Distance(position, mapEditorObject.transform.position);
-		Vector3 prevPos = position + (player.Camera.forward * multiplier);
-
-		while (true)
-		{
-			yield return Timing.WaitForSeconds(0.1f);
-
-			if (mapEditorObject == null || !ToolGunHandler.TryGetSelectedMapObject(player, out _))
-				break;
-
-			Vector3 newPos = mapEditorObject.transform.position = player.Camera.position + (player.Camera.forward * multiplier);
-
-			if (prevPos == newPos)
-				continue;
-
-			prevPos = newPos;
-			mapEditorObject.transform.position = prevPos;
-			if (mapEditorObject.Base is SerializableDoor _)
-			{
-				NetworkServer.UnSpawn(mapEditorObject.gameObject);
-				NetworkServer.Spawn(mapEditorObject.gameObject);
-			}
-		}
-
-		GrabbingPlayers.Remove(player);
-		if (mapEditorObject != null)
-		{
-			Vector3 oldPosition = mapEditorObject.Base.Position;
-			mapEditorObject.Base.Position = mapEditorObject.Room.GetRelativePosition(mapEditorObject.transform.position);
-			mapEditorObject.UpdateObjectAndCopies(player, nameof(mapEditorObject.Base.Position), oldPosition, mapEditorObject.Base.Position);
-		}
-	}
-
-	/// <summary>
-	/// The <see cref="Dictionary{TKey, TValue}"/> which contains all <see cref="Player"/> and <see cref="CoroutineHandle"/> pairs.
-	/// </summary>
-	private static readonly Dictionary<Player, CoroutineHandle> GrabbingPlayers = [];
 }
