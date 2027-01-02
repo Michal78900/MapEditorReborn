@@ -130,12 +130,12 @@ internal static class ToolGunUI
 	}
 
 	/// <summary>
-	/// Gets the ID of a room. If the facility has more rooms like this one, adds which of them it is.
+	/// Gets the ID of a room. If the facility has more rooms like this one, adds a line with the index to use in maps and the number of rooms.
 	/// </summary>
 	public static string GetRoom(Room room)
 	{
 		int count = room.GetCopyCount();
-		return count > 1 ? $"{room.GetRoomStringId()}  <alpha=#8C>{room.GetRoomIndex() + 1} of {count}<alpha=#FF>" : room.GetRoomStringId();
+		return count > 1 ? $"{room.GetRoomStringId()}\n<alpha=#8C>index {room.GetRoomIndex()}, {count} copies<alpha=#FF>" : room.GetRoomStringId();
 	}
 
 	/// <summary>
