@@ -139,10 +139,11 @@ public class ToolGunDisplay
 		DisplayElement location = AddPanel(hud, PanelWidth);
 		location.Position.Left = Length.Percent(1.5f);
 		location.Position.Top = Length.Percent(3f);
-		_room = AddText(location, TextSize, FontType.RobotoBold);
+		_room = AddText(location, TextSize, FontType.RobotoBold, align: TextAnchor.MiddleCenter);
+		AddAxisNames(location);
 		AddVectorRow(location, "You", _playerPosition);
 		_aimRow = new HudElement(AddVectorRow(location, "Aim", _aimPosition));
-		_aimRoom = AddText(location, SmallTextSize, color: ToolGunUI.FaintColor);
+		_aimRoom = AddText(location, SmallTextSize, color: ToolGunUI.FaintColor, align: TextAnchor.MiddleCenter);
 
 		DisplayElement selected = AddPanel(hud, PanelWidth);
 		selected.Position.Left = Length.Percent(1.5f);
@@ -159,17 +160,10 @@ public class ToolGunDisplay
 		_objectGrabbed = AddText(selected, TextSize, color: ToolGunUI.BlueColor, content: "<b>GRABBED</b>  <alpha=#8C>mp pos grab to put it down<alpha=#FF>");
 
 		AddLine(selected);
-		HudText[] header = new HudText[3];
-		AddVectorRow(selected, " ", header, TextAnchor.MiddleCenter);
-		for (int i = 0; i < header.Length; i++)
-		{
-			header[i].Content.Set(AxisNames[i]);
-			header[i].Color.Set(AxisColors[i]);
-		}
-
-		_vectorRows[0] = new HudElement(AddVectorRow(selected, "Position", _vectors[0], TextAnchor.MiddleCenter));
-		_vectorRows[1] = new HudElement(AddVectorRow(selected, "Rotation", _vectors[1], TextAnchor.MiddleCenter));
-		_vectorRows[2] = new HudElement(AddVectorRow(selected, "Scale", _vectors[2], TextAnchor.MiddleCenter));
+		AddAxisNames(selected);
+		_vectorRows[0] = new HudElement(AddVectorRow(selected, "Position", _vectors[0]));
+		_vectorRows[1] = new HudElement(AddVectorRow(selected, "Rotation", _vectors[1]));
+		_vectorRows[2] = new HudElement(AddVectorRow(selected, "Scale", _vectors[2]));
 
 		AddLine(selected);
 		for (int i = 0; i < _properties.Length; i++)
@@ -681,7 +675,18 @@ public class ToolGunDisplay
 		line.Spacing.MarginBottom = 5f;
 	}
 
-	private static DisplayElement AddVectorRow(DisplayElement parent, string name, HudText[] texts, TextAnchor align = TextAnchor.MiddleRight)
+	private static void AddAxisNames(DisplayElement parent)
+	{
+		HudText[] names = new HudText[3];
+		AddVectorRow(parent, " ", names);
+		for (int i = 0; i < names.Length; i++)
+		{
+			names[i].Content.Set(AxisNames[i]);
+			names[i].Color.Set(AxisColors[i]);
+		}
+	}
+
+	private static DisplayElement AddVectorRow(DisplayElement parent, string name, HudText[] texts)
 	{
 		DisplayElement row = AddRow(parent);
 		DisplayText label = row.AddText();
@@ -691,7 +696,7 @@ public class ToolGunDisplay
 		for (int i = 0; i < texts.Length; i++)
 		{
 			DisplayText text = row.AddText();
-			texts[i] = StyleText(text, TextSize, FontType.RobotoMonoRegular, align: align);
+			texts[i] = StyleText(text, TextSize, FontType.RobotoMonoRegular, align: TextAnchor.MiddleCenter);
 			text.Flex.Grow = 1f;
 			text.Flex.Basis = 0f;
 		}
